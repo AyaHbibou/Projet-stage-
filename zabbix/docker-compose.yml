@@ -1,0 +1,146 @@
+version: '3.8'
+
+services:
+
+  zabbix-db:
+    image: mysql:8.0
+    container_name: zabbix-db
+    environment:
+      MYSQL_ROOT_PASSWORD: zabbix_root
+      MYSQL_ROOT_HOST: "%"
+      MYSQL_DATABASE: zabbix
+      MYSQL_USER: zabbix
+      MYSQL_PASSWORD: zabbix_pass
+    ports:
+      - "3306:3306"  
+    volumes:
+      - zabbix-db-data:/var/lib/mysql
+    restart: unless-stopped
+
+  zabbix-server:
+    image: zabbix/zabbix-server-mysql:ubuntu-7.0-latest
+    container_name: zabbix-server
+    environment:
+      DB_SERVER_HOST: zabbix-db
+      MYSQL_DATABASE: zabbix
+      MYSQL_USER: zabbix
+      MYSQL_PASSWORD: zabbix_pass
+      MYSQL_ROOT_PASSWORD: zabbix_root
+    ports:
+      - "10051:10051"
+    depends_on:
+      - zabbix-db
+    restart: unless-stopped
+
+  zabbix-web:
+    image: zabbix/zabbix-web-nginx-mysql:ubuntu-7.0-latest
+    container_name: zabbix-web
+    environment:
+      DB_SERVER_HOST: zabbix-db
+      MYSQL_DATABASE: zabbix
+      MYSQL_USER: zabbix
+      MYSQL_PASSWORD: zabbix_pass
+      ZBX_SERVER_HOST: zabbix-server
+      PHP_TZ: Africa/Casablanca
+    ports:
+      - "8080:8080"
+    depends_on:
+      - zabbix-db
+      - zabbix-server
+    restart: unless-stopped
+
+
+  agent-host-01:
+    image: zabbix/zabbix-agent2:ubuntu-7.0-latest
+    container_name: agent-host-01
+    hostname: docker-host-01
+    environment:
+      ZBX_HOSTNAME: docker-host-01
+      ZBX_SERVER_HOST: zabbix-server
+    privileged: true
+    depends_on:
+      - zabbix-server
+    restart: unless-stopped
+
+  agent-host-02:
+    image: zabbix/zabbix-agent2:ubuntu-7.0-latest
+    container_name: agent-host-02
+    hostname: docker-host-02
+    environment:
+      ZBX_HOSTNAME: docker-host-02
+      ZBX_SERVER_HOST: zabbix-server
+    privileged: true
+    depends_on:
+      - zabbix-server
+    restart: unless-stopped 
+
+  agent-host-03:
+    image: zabbix/zabbix-agent2:ubuntu-7.0-latest
+    container_name: agent-host-03
+    hostname: docker-host-03
+    environment:
+      ZBX_HOSTNAME: docker-host-03
+      ZBX_SERVER_HOST: zabbix-server
+    privileged: true
+    depends_on:
+      - zabbix-server
+    restart: unless-stopped
+
+  agent-host-04:
+    image: zabbix/zabbix-agent2:ubuntu-7.0-latest
+    container_name: agent-host-04
+    hostname: docker-host-04
+    environment:
+      ZBX_HOSTNAME: docker-host-04
+      ZBX_SERVER_HOST: zabbix-server
+    privileged: true
+    depends_on:
+      - zabbix-server
+    restart: unless-stopped  
+  
+  injector:
+    build:
+      context: ./injector
+      dockerfile: Dockerfile
+    container_name: zbx-injector
+    environment:
+      - ZABBIX_API_URL=http://zabbix-web:8080/api_jsonrpc.php
+      - ZABBIX_API_TOKEN=f5816c2b157a48ff17806c38d1ba0875314e7577bd614aa78c842070017f239e
+      - MONITORED_HOST_GROUP=Rightsizing
+      - WITH_ANOMALIES=true
+      - SLOW_DRIFT_HOSTS=docker-host-05
+    volumes:
+      - ./injector/data:/data
+    restart: unless-stopped
+
+  rightsizing-db:
+    image: postgres:16
+    environment:
+      - POSTGRES_DB=rightsizing
+      - POSTGRES_USER=rightsizing_user
+      - POSTGRES_PASSWORD=P@ssw0rd
+    ports:
+      - "5433:5432"   
+    volumes:
+      - rightsizing_pgdata:/var/lib/postgresql/data
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    container_name: rightsizing-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - rightsizing-db
+    restart: unless-stopped  
+  
+
+
+volumes:
+  zabbix-db-data:
+  rightsizing_pgdata:
+  grafana_data:

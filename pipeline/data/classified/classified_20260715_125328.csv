@@ -1,0 +1,61 @@
+host,host_session_id,status,reason,p95_cpu,p5_mem_available,p95_disk_pused,mean_load_avg1,n_points,n_points_full_session,start_time,end_time
+docker-host-01,0,insufficient_data,Seulement 7 point(s) sur la fenêtre récente (minimum requis : 10) — probablement une coupure courte .,,,,,7,7,1783416546,1783416907
+docker-host-01,1,undersized,P95 CPU 94.3% > 80%; P5 mémoire dispo 5.6% < 20%; Load moyen 5.92 > 4,94.33,5.61,78.42,5.92,19,19,1783417813,1783418897
+docker-host-01,2,undersized,P95 CPU 95.0% > 80%; P5 mémoire dispo 4.4% < 20%; Load moyen 5.85 > 4,95.04,4.44,83.59,5.85,167,167,1783419763,1783429690
+docker-host-01,3,undersized,P95 CPU 94.8% > 80%; P5 mémoire dispo 3.9% < 20%; P95 disque 86.3% > 85%; Load moyen 6.49 > 4,94.78,3.89,86.29,6.49,51,51,1783430083,1783433090
+docker-host-01,4,undersized,P95 CPU 93.6% > 80%; P5 mémoire dispo 5.1% < 20%; P95 disque 90.2% > 85%; Load moyen 6.03 > 4,93.58,5.05,90.25,6.03,83,83,1783433484,1783438414
+docker-host-01,5,insufficient_data,Seulement 1 point(s) sur la fenêtre récente (minimum requis : 10) — probablement une coupure courte .,,,,,1,1,1783474288,1783474288
+docker-host-01,6,undersized,P95 CPU 94.5% > 80%; P5 mémoire dispo 5.4% < 20%; Load moyen 6.00 > 4,94.53,5.41,81.58,6.0,94,94,1783499599,1783505198
+docker-host-01,7,undersized,P95 CPU 94.1% > 80%; P5 mémoire dispo 5.3% < 20%; P95 disque 95.0% > 85%; Load moyen 6.07 > 4,94.12,5.35,95.0,6.07,359,359,1783506650,1783528377
+docker-host-01,8,undersized,P95 CPU 94.2% > 80%; P5 mémoire dispo 5.0% < 20%; P95 disque 95.0% > 85%; Load moyen 6.20 > 4,94.21,4.96,95.0,6.2,399,399,1783548738,1783572681
+docker-host-01,9,undersized,P95 CPU 94.9% > 80%; P5 mémoire dispo 5.5% < 20%; P95 disque 95.0% > 85%; Load moyen 6.14 > 4,94.93,5.54,95.0,6.14,469,469,1783586374,1783614511
+docker-host-01,10,undersized,P95 CPU 94.3% > 80%; P5 mémoire dispo 5.0% < 20%; P95 disque 95.0% > 85%; Load moyen 6.16 > 4,94.29,5.01,95.0,6.16,492,492,1783672335,1783701848
+docker-host-01,11,undersized,P95 CPU 94.6% > 80%; P5 mémoire dispo 4.4% < 20%; P95 disque 95.0% > 85%; Load moyen 6.02 > 4,94.63,4.41,95.0,6.02,473,473,1783932608,1783960889
+docker-host-01,12,undersized,P95 CPU 94.4% > 80%; P5 mémoire dispo 4.9% < 20%; P95 disque 95.0% > 85%; Load moyen 6.09 > 4,94.37,4.9,95.0,6.09,308,308,1784018305,1784036711
+docker-host-01,13,undersized,P95 CPU 92.8% > 80%; P5 mémoire dispo 6.1% < 20%; P95 disque 95.0% > 85%; Load moyen 5.77 > 4,92.75,6.09,95.0,5.77,21,21,1784104668,1784105870
+docker-host-01,14,oversized,"CPU P95 12.0%, mémoire dispo P5 74.7%, disque P95 13.9%, load 0.20 — tous sous seuils bas",11.96,74.66,13.88,0.2,159,159,1784106836,1784116341
+docker-host-02,0,insufficient_data,Seulement 7 point(s) sur la fenêtre récente (minimum requis : 10) — probablement une coupure courte .,,,,,7,7,1783416546,1783416907
+docker-host-02,1,undersized,P95 CPU 98.9% > 80%,98.88,77.01,14.56,0.28,19,19,1783417813,1783418897
+docker-host-02,2,good,Métriques stables dans les seuils normaux,51.8,39.52,44.89,1.33,167,167,1783419763,1783429690
+docker-host-02,3,good,Métriques stables dans les seuils normaux,49.27,41.02,45.8,1.96,51,51,1783430083,1783433090
+docker-host-02,4,good,Métriques stables dans les seuils normaux,50.68,42.11,47.01,1.5,83,83,1783433484,1783438414
+docker-host-02,5,insufficient_data,Seulement 1 point(s) sur la fenêtre récente (minimum requis : 10) — probablement une coupure courte .,,,,,1,1,1783474288,1783474288
+docker-host-02,6,good,Métriques stables dans les seuils normaux,52.74,38.21,41.82,1.72,94,94,1783499599,1783505198
+docker-host-02,7,good,Métriques stables dans les seuils normaux,51.08,41.73,47.25,1.67,359,359,1783506650,1783528377
+docker-host-02,8,good,Métriques stables dans les seuils normaux,48.71,38.56,52.92,1.67,399,399,1783548738,1783572681
+docker-host-02,9,good,Métriques stables dans les seuils normaux,49.61,39.88,60.0,1.57,469,469,1783586374,1783614511
+docker-host-02,10,good,Métriques stables dans les seuils normaux,51.88,39.75,51.34,1.66,492,492,1783672335,1783701848
+docker-host-02,11,good,Métriques stables dans les seuils normaux,52.53,38.11,48.73,1.63,473,473,1783932608,1783960889
+docker-host-02,12,good,Métriques stables dans les seuils normaux,51.02,38.38,53.27,1.74,308,308,1784018305,1784036711
+docker-host-02,13,good,Métriques stables dans les seuils normaux,55.75,39.37,53.79,1.62,21,21,1784104668,1784105870
+docker-host-02,14,good,Métriques stables dans les seuils normaux,51.08,36.13,46.19,1.63,159,159,1784106836,1784116341
+docker-host-03,0,insufficient_data,Seulement 7 point(s) sur la fenêtre récente (minimum requis : 10) — probablement une coupure courte .,,,,,7,7,1783416546,1783416907
+docker-host-03,1,good,Métriques stables dans les seuils normaux,45.0,43.18,43.8,1.49,19,19,1783417813,1783418897
+docker-host-03,2,good,Métriques stables dans les seuils normaux,47.43,43.86,44.38,0.66,167,167,1783419763,1783429690
+docker-host-03,3,oversized,"CPU P95 14.9%, mémoire dispo P5 72.6%, disque P95 14.5%, load 0.31 — tous sous seuils bas",14.86,72.59,14.52,0.31,51,51,1783430083,1783433090
+docker-host-03,4,oversized,"CPU P95 14.9%, mémoire dispo P5 73.5%, disque P95 15.3%, load 0.32 — tous sous seuils bas",14.87,73.51,15.31,0.32,83,83,1783433484,1783438414
+docker-host-03,5,insufficient_data,Seulement 1 point(s) sur la fenêtre récente (minimum requis : 10) — probablement une coupure courte .,,,,,1,1,1783474288,1783474288
+docker-host-03,6,oversized,"CPU P95 14.3%, mémoire dispo P5 72.9%, disque P95 13.9%, load 0.27 — tous sous seuils bas",14.28,72.92,13.9,0.27,94,94,1783499599,1783505198
+docker-host-03,7,good,Métriques stables dans les seuils normaux,15.07,72.13,17.46,0.37,359,359,1783506650,1783528377
+docker-host-03,8,good,Métriques stables dans les seuils normaux,15.36,71.74,21.61,0.49,399,399,1783548738,1783572681
+docker-host-03,9,good,Métriques stables dans les seuils normaux,15.14,71.38,25.0,0.46,469,469,1783586374,1783614511
+docker-host-03,10,oversized,"CPU P95 14.9%, mémoire dispo P5 71.6%, disque P95 17.2%, load 0.33 — tous sous seuils bas",14.91,71.56,17.15,0.33,492,492,1783672335,1783701848
+docker-host-03,11,oversized,"CPU P95 12.9%, mémoire dispo P5 74.8%, disque P95 15.5%, load 0.27 — tous sous seuils bas",12.88,74.76,15.46,0.27,473,473,1783932608,1783960889
+docker-host-03,12,oversized,"CPU P95 11.3%, mémoire dispo P5 75.2%, disque P95 18.0%, load 0.21 — tous sous seuils bas",11.34,75.19,18.0,0.21,308,308,1784018305,1784036711
+docker-host-03,13,oversized,"CPU P95 9.9%, mémoire dispo P5 74.5%, disque P95 18.0%, load 0.18 — tous sous seuils bas",9.89,74.52,18.0,0.18,21,21,1784104668,1784105870
+docker-host-03,14,undersized,P95 CPU 95.0% > 80%; P5 mémoire dispo 5.0% < 20%; P95 disque 85.5% > 85%; Load moyen 6.11 > 4,94.96,4.99,85.52,6.11,159,159,1784106836,1784116341
+docker-host-04,0,insufficient_data,Seulement 7 point(s) sur la fenêtre récente (minimum requis : 10) — probablement une coupure courte .,,,,,7,7,1783416546,1783416907
+docker-host-04,1,good,Métriques stables dans les seuils normaux,45.94,46.57,31.46,1.86,19,19,1783417813,1783418897
+docker-host-04,2,good,Métriques stables dans les seuils normaux,54.03,39.8,35.01,2.42,167,167,1783419763,1783429690
+docker-host-04,3,good,Métriques stables dans les seuils normaux,66.66,30.0,38.75,3.92,51,51,1783430083,1783433090
+docker-host-04,4,undersized,P5 mémoire dispo 18.3% < 20%; Load moyen 5.50 > 4,79.6,18.25,45.16,5.5,83,83,1783433484,1783438414
+docker-host-04,5,insufficient_data,Seulement 1 point(s) sur la fenêtre récente (minimum requis : 10) — probablement une coupure courte .,,,,,1,1,1783474288,1783474288
+docker-host-04,6,good,Métriques stables dans les seuils normaux,56.68,40.93,37.36,2.08,94,94,1783499599,1783505198
+docker-host-04,7,undersized,P95 CPU 94.3% > 80%; P5 mémoire dispo 6.6% < 20%; Load moyen 6.23 > 4,94.32,6.58,66.02,6.23,359,359,1783506650,1783528377
+docker-host-04,8,undersized,P95 CPU 96.7% > 80%; P5 mémoire dispo 4.5% < 20%; P95 disque 97.0% > 85%; Load moyen 7.68 > 4,96.7,4.49,97.0,7.68,399,399,1783548738,1783572681
+docker-host-04,9,undersized,P95 CPU 96.1% > 80%; P5 mémoire dispo 5.3% < 20%; P95 disque 97.0% > 85%; Load moyen 7.74 > 4,96.14,5.26,97.0,7.74,469,469,1783586374,1783614511
+docker-host-04,10,undersized,P95 CPU 94.1% > 80%; P5 mémoire dispo 7.0% < 20%; Load moyen 5.36 > 4,94.06,7.02,64.31,5.36,492,492,1783672335,1783701848
+docker-host-04,11,undersized,P95 CPU 93.5% > 80%; P5 mémoire dispo 8.0% < 20%; Load moyen 4.66 > 4,93.53,7.97,62.81,4.66,473,473,1783932608,1783960889
+docker-host-04,12,undersized,P95 CPU 96.8% > 80%; P5 mémoire dispo 4.9% < 20%; P95 disque 94.7% > 85%; Load moyen 7.66 > 4,96.84,4.92,94.75,7.66,308,308,1784018305,1784036711
+docker-host-04,13,undersized,P95 CPU 96.5% > 80%; P5 mémoire dispo 7.9% < 20%; P95 disque 97.0% > 85%; Load moyen 7.59 > 4,96.53,7.94,97.0,7.59,21,21,1784104668,1784105870
+docker-host-04,14,good,Métriques stables dans les seuils normaux,50.56,40.66,46.92,1.48,159,159,1784106836,1784116341
