@@ -1,9 +1,4 @@
-"""
-Purge les points trop anciens de metrics_raw, au-delà de ce qu'utilise
-réellement le pipeline (classify.py: 24h, forecast.py: 15j max).
 
-Ne touche JAMAIS classifications / recommendations / forecasts.
-"""
 import time
 from db import get_connection
 

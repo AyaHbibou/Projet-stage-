@@ -59,13 +59,14 @@ def classify_session(group):
             "p5_mem_available": np.nan,
             "p95_disk_pused": np.nan,
             "mean_load_avg1": np.nan,
+            "last_disk_used_bytes": np.nan,
             "n_points": len(group),
             "n_points_full_session": full_n_points,
             "start_time": group["timestamp_unix"].min() if len(group) else np.nan,
             "end_time": group["timestamp_unix"].max() if len(group) else np.nan,
         })
 
-    metrics = ["cpu_util", "mem_available", "disk_pused", "load_avg1"]
+    metrics = ["cpu_util", "mem_available", "disk_pused", "disk_used_bytes", "load_avg1"]
     missing = [m for m in metrics if m not in group.columns or group[m].dropna().empty]
     if missing:
         return pd.Series({
@@ -75,6 +76,7 @@ def classify_session(group):
             "p5_mem_available": np.nan,
             "p95_disk_pused": np.nan,
             "mean_load_avg1": np.nan,
+            "last_disk_used_bytes": np.nan,
             "n_points": len(group),
             "n_points_full_session": full_n_points,
             "start_time": group["timestamp_unix"].min() if len(group) else np.nan,
@@ -85,6 +87,10 @@ def classify_session(group):
     p5_mem = np.nanpercentile(group["mem_available"], 5)
     p95_disk = np.nanpercentile(group["disk_pused"], 95)
     mean_load = np.nanmean(group["load_avg1"])
+    # Valeur brute la plus récente (pas un percentile) : sert à recalculer
+    # la capacité disque totale dans recommend.py (capacité = used/pused%),
+    # donc on veut le point le plus actuel, pas une statistique agrégée.
+    last_disk_used_bytes = group["disk_used_bytes"].dropna().iloc[-1]
 
     reasons = []
     undersized = False
@@ -127,6 +133,7 @@ def classify_session(group):
         "p5_mem_available": round(p5_mem, 2),
         "p95_disk_pused": round(p95_disk, 2),
         "mean_load_avg1": round(mean_load, 2),
+        "last_disk_used_bytes": last_disk_used_bytes,
         "n_points": len(group),
         "n_points_full_session": full_n_points,
         "start_time": group["timestamp_unix"].min(),
@@ -147,7 +154,7 @@ def save_classifications_to_db(df):
     cur = conn.cursor()
 
     cols = ["host", "host_session_id", "status", "reason", "p95_cpu",
-            "p5_mem_available", "p95_disk_pused", "mean_load_avg1",
+            "p5_mem_available", "p95_disk_pused", "mean_load_avg1", "last_disk_used_bytes",
             "n_points", "n_points_full_session", "start_time", "end_time"]
 
     df_to_insert = df[cols].copy()

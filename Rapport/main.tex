@@ -1,0 +1,1404 @@
+\documentclass[12pt,a4paper]{report}
+
+% =====================================================
+% PACKAGES
+% =====================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{setspace}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{tocloft}
+\usepackage[nottoc]{tocbibind} % ajoute la biblio au sommaire sans dupliquer le sommaire lui-meme
+\usepackage{tikz}
+\usepackage[skins]{tcolorbox}
+\usetikzlibrary{calc}
+
+% =====================================================
+% COULEURS
+% =====================================================
+\definecolor{primaire}{RGB}{0,51,102}
+\definecolor{secondaire}{RGB}{0,102,153}
+\definecolor{accent}{RGB}{0,128,94}
+
+% Séparateur décoratif "— ♦ —"
+\newcommand{\diamonddivider}{%
+    \begingroup
+    \centering
+    \textcolor{primaire!70}{\rule[0.15em]{1.4cm}{0.5pt}}~\textcolor{accent}{$\blacklozenge$}~\textcolor{primaire!70}{\rule[0.15em]{1.4cm}{0.5pt}}\par
+    \endgroup
+}
+
+% =====================================================
+% MISE EN PAGE DES TITRES
+% =====================================================
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\Large\color{primaire}}
+  {\chaptertitlename\ \thechapter}{20pt}{\Huge}
+\titleformat{\section}
+  {\normalfont\bfseries\large\color{secondaire}}{\thesection}{1em}{}
+\titleformat{\subsection}
+  {\normalfont\bfseries\normalsize\color{secondaire}}{\thesubsection}{1em}{}
+
+% =====================================================
+% EN-TETES / PIEDS DE PAGE
+% =====================================================
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{\small\textit{Rapport de stage -- HPS}}
+\fancyhead[R]{\small\textit{Aya Hbibou}}
+\fancyfoot[C]{\thepage}
+
+% =====================================================
+% HYPERLIENS
+% =====================================================
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primaire,
+    citecolor=secondaire,
+    urlcolor=secondaire,
+    pdftitle={Système de recommandation pour le redimensionnement des ressources basé sur l'IA utilisant les données de surveillance Zabbix},
+    pdfauthor={Nom Prénom}
+}
+
+\setstretch{1.25}
+
+% =====================================================
+% DEBUT DU DOCUMENT
+% =====================================================
+\begin{document}
+
+% -----------------------------------------------------
+% PAGE DE GARDE
+% -----------------------------------------------------
+\begin{titlepage}
+\thispagestyle{empty}
+
+% ---------------------------------------------------------
+% DECOR DE FOND : cadre + triangles de coin + pointilles
+% ---------------------------------------------------------
+\begin{tikzpicture}[remember picture, overlay]
+    % Cadre general
+    \draw[primaire, line width=0.7pt]
+        ([xshift=0.9cm, yshift=-0.9cm]current page.north west) rectangle
+        ([xshift=-0.9cm, yshift=0.9cm]current page.south east);
+
+    % --- Triangles coin haut-droit ---
+    \fill[accent] (current page.north east) -- ++(-3.4,0) -- ++(0,-1.7) -- cycle;
+    \fill[primaire] (current page.north east) -- ++(-1.9,0) -- ++(0,-1.9) -- cycle;
+
+    % --- Triangles coin bas-gauche (miroir) ---
+    \fill[accent] (current page.south west) -- ++(3.4,0) -- ++(0,1.7) -- cycle;
+    \fill[primaire] (current page.south west) -- ++(1.9,0) -- ++(0,1.9) -- cycle;
+
+    % --- Pointilles decoratifs bas-gauche ---
+    \foreach \i in {0,...,3} {
+        \foreach \j in {0,...,3} {
+            \fill[primaire!45] ([xshift=1.6cm+\i*0.28cm, yshift=1.6cm+\j*0.28cm]current page.south west) circle (0.022cm);
+        }
+    }
+\end{tikzpicture}
+
+% ---------------------------------------------------------
+% CONTENU DE LA PAGE DE GARDE
+% ---------------------------------------------------------
+\vspace*{1cm}
+\begin{center}
+
+    % --- Logos EMSI (gauche) et HPS (droite) ---
+    \begin{minipage}[c]{0.42\textwidth}
+        \begin{flushleft}
+            \includegraphics[width=0.6\textwidth]{logo-EMSI.png} 
+        \end{flushleft}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[c]{0.42\textwidth}
+        \begin{flushright}
+            \includegraphics[width=0.45\textwidth]{logo_hps.png} % Logo HPS
+        \end{flushright}
+    \end{minipage}
+
+    \vspace{1.2cm}
+    \diamonddivider
+
+    \vspace{0.9cm}
+    % --- Bandeau navy : type de document ---
+    \begin{tcolorbox}[
+        colback=primaire,
+        colframe=primaire,
+        width=0.85\textwidth,
+        arc=3mm,
+        boxrule=0pt,
+        halign=center,
+        colupper=white,
+        top=2.2mm, bottom=2.2mm
+    ]
+        {\Large\bfseries\color{white} Rapport de Stage \par}
+        \vspace{0.12cm}
+        {\small\color{white!90!black} 4\textsuperscript{ème} Année Ingénierie Informatique et Réseaux \par}
+        {\small\color{white!90!black} Intelligence Artificielle \& Data Science \par}
+    \end{tcolorbox}
+
+    \vspace{0.8cm}
+    % --- Titre du projet ---
+    {\Large\bfseries\color{primaire}
+        Système de recommandation pour le redimensionnement des ressources\\
+        basé sur l'IA utilisant les données\\
+        de surveillance Zabbix \par
+    }
+
+    \vspace{0.8cm}
+    \diamonddivider
+    \vspace{0.6cm}
+
+    % --- Encadre Realise par / Encadre par ---
+    \begin{tcolorbox}[
+        colback=white,
+        colframe=primaire,
+        width=0.8\textwidth,
+        arc=2mm,
+        boxrule=0.6pt,
+        top=2mm, bottom=2mm
+    ]
+        \begin{minipage}[t]{0.44\textwidth}
+            \centering
+            \textbf{\color{primaire}Réalisé par}\\[0.4em]
+            Aya HBIBOU
+        \end{minipage}%
+        \hspace{0.02\textwidth}%
+        {\color{primaire!40}\vrule width 0.6pt}%
+        \hspace{0.02\textwidth}%
+        \begin{minipage}[t]{0.5\textwidth}
+            \centering
+            \textbf{\color{primaire}Encadré par}\\[0.4em]
+            M. Mustapha AMYAY (HPS)\\
+            M. Abdelmoghit SOUISSI (EMSI)
+        \end{minipage}
+    \end{tcolorbox}
+
+    \vspace{0.8cm}
+   
+
+    \vspace{0.6cm}
+    \diamonddivider
+
+    \vspace{0.5cm}
+    {\small\color{primaire} ANNÉE UNIVERSITAIRE : \textbf{2025 -- 2026} \par}
+
+\end{center}
+\vspace*{0.5cm}
+\end{titlepage}
+
+% -----------------------------------------------------
+% PAGES SANS NUMEROTATION AVANT LE CORPS
+% -----------------------------------------------------
+\pagenumbering{gobble}
+
+\chapter*{Dédicace}
+  \thispagestyle{empty}
+  \vspace{1cm}
+  \begin{center}
+    \textit{
+       A ma mère et mon père, pour l'éducation qu'ils m'ont prodiguée avec tous les moyens et au prix de toutes les sacrifices qu'ils ont consentis à mon égard, pour le sens du devoir qu'ils m'ont enseigné depuis mon enfance.}
+
+       \vspace{0.8cm}
+        \textit{A mes chères sœurs}
+
+       \vspace{0.8cm}
+        \textit{A mon unique frère}
+
+       \vspace{0.8cm}
+        \textit{A tous mes amis et collègues que j'ai pu connaître depuis mon enfance}
+
+        \vspace{0.8cm}
+        \textit{A tous les professeurs qui m'ont enseigné tout au long de mon parcours}
+
+        \vspace{0.8cm}
+        \textit{A tous ceux qui m'aiment, A tous ceux que j'aime}
+
+        \vspace{0.8cm}
+        \textit{Je vous dédie ce modeste travail.}
+  \end{center}
+\newpage
+% --- Remerciements ---
+\chapter*{Remerciements}
+\addcontentsline{toc}{chapter}{Remerciements}
+\thispagestyle{empty}
+
+Je remercie Allah le Tout-Puissant de nous avoir donner la force et la patience nécessaires afin de réaliser ce projet.\\
+ 
+ 
+J'adresse tout d'abord mes sincères remerciements a mes encadrants pédagogiques \\ \textbf{M. AMYAY Mustapha} ,  \textbf{M.Abdelmoghit Souissi} et aussi \textbf{M.Othmane Gattouchi} pour leur accompagnement, leurs conseils précieux, leur disponibilité et leurs orientations tout au long de ce projet. Leur suivi attentif et leurs remarques pertinentes ont été d'une grande aide pour mener a bien ce travail.\\
+ 
+Je remercie également l'ensemble du corps professoral de l’École Marocaine des Sciences de l’Ingénieur pour la qualité de la formation dispensée, ainsi que pour les connaissances et compétences acquises durant mon cursus.\\
+ 
+Mes remerciements s'adressent aussi a toutes les personnes ayant contribue a l’amélioration de ce projet, notamment par leurs conseils, leur soutien ou leur disponibilité.\\
+ 
+Enfin, je remercie ma famille et mes proches pour leur soutien moral, leur patience et leurs encouragements constants tout au long de cette expérience.
+ 
+
+\newpage
+
+% --- Résumé / Abstract ---
+
+\chapter*{Résumé}
+\addcontentsline{toc}{chapter}{Résumé}
+\thispagestyle{empty}
+ 
+Mon stage s'inscrit dans le contexte de la supervision d'infrastructure informatique, où \textbf{HPS} utilise l'outil \textbf{Zabbix} pour surveiller ses serveurs et machines virtuelles (utilisation CPU, mémoire, disque, système de fichiers, charge système, etc.).\\
+
+L'objectif principal de ce projet est de concevoir et développer un \textbf{système intelligent de recommandation pour le dimensionnement des ressources }, capable d'analyser les données historiques de supervision afin de classifier chaque machine comme \textbf{sous-dimensionnée}, \textbf{sur-dimensionnée} ou \textbf{correctement dimensionnée}, et de proposer des recommandations claires et justifiées (ajout de vCPU, augmentation de la RAM, réduction des ressources inutilisées, etc.).\\
+
+
+
+Le système intègre également une couche de \textbf{prévision} permettant de détecter les tendances de consommation et d'anticiper les risques futurs de saturation, avant même qu'un problème ne survienne, afin de rendre l'approche proactive plutôt que simplement corrective. L'ensemble des résultats est présenté à travers un \textbf{tableau de bord} offrant une vue opérationnelle claire : liste des machines, statut actuel et prévisionnel, indicateurs clés, date de risque prédite et actions recommandées.\\
+
+
+
+Ce projet permet ainsi de combiner analyse de données de supervision, classification par règles et prévision de tendances, dans le but d'optimiser l'allocation des ressources informatiques et d'améliorer la prise de décision opérationnelle.
+ 
+\vspace{0.5cm}
+\textbf{Mots-clés :} Zabbix, supervision informatique, rightsizing, intelligence artificielle, classification, prévision (forecasting), recommandation, dashboard.
+ 
+\vspace{1cm}
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+\thispagestyle{empty}
+This internship takes place in the context of IT infrastructure monitoring, where \textbf{HPS} uses \textbf{Zabbix} to monitor its servers and virtual machines (CPU usage, memory, disk, filesystem, load average, etc.).\\
+
+The main objective of this project is to design and develop an \textbf{intelligent resource rightsizing recommendation system}, able to analyze historical monitoring data in order to classify each machine as \textbf{undersized}, \textbf{oversized}, or \textbf{properly sized}, and to provide clear, justified recommendations (adding vCPU, increasing RAM, reducing unused resources, etc.).\\
+
+ 
+The system also includes a \textbf{forecasting} layer that detects consumption trends and anticipates future saturation risks before an issue actually occurs, making the approach proactive rather than purely corrective. All results are presented through a \textbf{dashboard} providing a clear operational view: list of machines, current and forecasted status, key indicators, predicted risk date, and recommended actions.\\
+ 
+ 
+This project combines monitoring data analysis, rule-based classification, and trend forecasting, with the goal of optimizing IT resource allocation and improving operational decision-making.
+ 
+\vspace{0.5cm}
+\textbf{Keywords:} Zabbix, IT monitoring, rightsizing, artificial intelligence, classification, forecasting, recommendation, dashboard.
+ 
+\newpage
+
+% --- Sommaire / Table des matières ---
+\tableofcontents
+\newpage
+
+% --- Liste des figures ---
+\listoffigures
+\addcontentsline{toc}{chapter}{Liste des figures}
+\newpage
+
+% --- Liste des tableaux ---
+\listoftables
+\addcontentsline{toc}{chapter}{Liste des tableaux}
+\newpage
+
+\chapter*{Liste des abréviations}
+\addcontentsline{toc}{chapter}{Liste des abréviations}
+\begin{description}[leftmargin=2.5cm, style=nextline]
+   
+    \item[HPS] Hightech Payment Systems
+    \item[IA] Intelligence Artificielle
+    \item[SQL] Structured Query Language 
+    \item[NoSQL]  Not Only SQL
+    \item[UML]  Unified Modeling Language
+    \item[OMG]  Object Management Group
+    \item[ML] Machine Learning (Apprentissage Automatique)
+    \item[ARIMA] AutoRegressive Integrated Moving Average
+    \item[API] Application Programming Interface
+    \item[CPU] Central Processing Unit
+    \item[RAM] Random Access Memory
+    \item[VM] Machine Virtuelle (Virtual Machine)
+    \item[AWS] Amazon Web Services
+    \item[GCP] Google Cloud Platform 
+    \item[EC2] Elastic Compute Cloud 
+    
+\end{description}
+\newpage
+
+% -----------------------------------------------------
+% CORPS DU RAPPORT - NUMEROTATION ARABE
+% -----------------------------------------------------
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% =====================================================
+\chapter*{Introduction générale}
+\addcontentsline{toc}{chapter}{Introduction générale}
+
+Les infrastructures fondées sur les technologies de l’information sont de plus en plus complexes et intégrées dans le fonctionnement des organisations. Les préoccupations relatives à la disponibilité des ressources, aux performances ainsi qu’à l’utilisation des ressources sont donc devenues majeures pour les équipes qui administrent ces dispositifs dont les serveurs et machines virtuelles doivent faire appel à des ressources « calibrées » pour leur charge de travail afin d’assurer un fonctionnement stable et éviter de détériorer les ressources disponibles.\\
+
+La supervision des infrastructures repose donc sur le suivi de leur état. Des solutions comme Zabbix permettent de collecter en permanence des informations concernant l’utilisation des différentes ressources matérielles que sont par exemple le processeur, la mémoire, le stockage et la charge système, fournissant une indication précise du niveau d’activité et du suivi temporel de leur activité.\\
+
+Si le simple recueil et la visualisation de ces métriques ne permettent pas d’assurer que les ressources allouées à une machine sont en réalité « à la hauteur », une allocation trop faible peut entraîner des problématiques de performance touchant à leur saturation, tandis qu’une allocation trop forte peut engendrer une sous-utilisation des ressources.\\
+
+Néanmoins, la simple collecte et visualisation de ces métriques ne permettent pas de répondre correctement à la question posée à savoir si les ressources allouées à une machine sont bien à la hauteur de ses besoins. Une allocation insuffisante, entachée de risques de saturation et de problèmes de performance, est souvent une explication à une utilisation sous-optimale des ressources disponibles. Inversement, une allocation excessive, qui génère la même performance pour un coût alternatif excessif, illustre ainsi les enjeux du dimensionnement des ressources, plus familièrement connu comme rightsizing, présentant au final un intérêt évident à chaîner une analyse approfondie des données historiques de supervision.\\ 
+
+\newpage
+\chapter{Cadre général du projet}
+
+\section{Contexte du projet}
+ 
+L'entreprise \textbf{HPS} s'appuie sur une infrastructure informatique composée de nombreux serveurs et machines virtuelles, dont le bon fonctionnement est essentiel à la continuité de ses activités. Afin d'assurer la disponibilité et la performance de cette infrastructure, l'entreprise utilise \textbf{Zabbix}, un outil de supervision permettant de surveiller en continu l'état de ses machines.
+ 
+\textbf{Zabbix} est une solution \textit{open-source} de supervision d'infrastructure informatique, utilisée pour surveiller en temps réel l'état et les performances des serveurs, machines virtuelles, réseaux et applications. Il permet de collecter automatiquement des métriques de performance telles que l'utilisation du processeur (CPU), de la mémoire (RAM), de l'espace disque, la croissance du système de fichiers ou encore la charge moyenne du système (\textit{load average}), et de conserver un historique de ces données sur de longues périodes. Au sein de l'entreprise, Zabbix constitue l'outil central de supervision de l'infrastructure : il permet aux équipes techniques de détecter les anomalies, d'assurer la disponibilité des services et de suivre l'évolution de la charge des différentes machines. C'est cet historique de données collecté par Zabbix qui constitue la source principale exploitée dans le cadre de ce projet.
+ 
+Cependant, cette supervision reste aujourd'hui essentiellement descriptive : elle permet de visualiser l'état des machines, mais ne fournit pas directement d'analyse automatisée permettant de déterminer si une machine est correctement dimensionnée par rapport à sa charge réelle. C'est dans ce contexte qu'intervient ce projet de stage, dont l'objectif est d'exploiter les données historiques collectées par Zabbix afin d'apporter une couche d'analyse intelligente et de recommandation sur le dimensionnement des ressources.
+\section{Problématique}
+
+Cette situation soulève plusieurs difficultés concrètes. D'une part, certaines machines peuvent fonctionner en état de sous-dimensionnement prolongé sans que cela soit détecté à temps, exposant l'infrastructure à des risques de saturation, de dégradation de performance, voire d'indisponibilité de service. D'autre part, à l'inverse, des ressources peuvent être allouées en excès par rapport à l'usage réel des machines, ce qui représente un coût d'infrastructure inutile, difficile à identifier sans une analyse historique rigoureuse.
+
+À cela s'ajoute une troisième difficulté : même lorsqu'un déséquilibre est détecté, il l'est le plus souvent \emph{a posteriori}, une fois le problème déjà survenu, plutôt que de manière anticipée. Il manque donc à l'entreprise un mécanisme capable d'exploiter automatiquement l'historique de supervision pour identifier, de façon fiable et explicable, l'état de dimensionnement de chaque machine, et surtout d'anticiper les dérives de consommation avant qu'elles ne deviennent critiques.\\
+
+\section{État de l'art}
+
+Avant d'entamer la conception du système, un état de l'art a été mené afin d'identifier les approches existantes en matière d'optimisation du dimensionnement des ressources informatiques (\textit{rightsizing}).
+
+Plusieurs fournisseurs cloud proposent aujourd'hui des solutions intégrées : \textbf{AWS Compute Optimizer} analyse l'historique d'utilisation des instances EC2 et recommande des changements de type d'instance ; \textbf{Azure Advisor} fournit des recommandations similaires pour les machines virtuelles Azure ; \textbf{Google Cloud Recommender} propose une approche comparable sur GCP. Du côté des solutions on-premise, \textbf{VMware vRealize Operations} (aujourd'hui Aria Operations) offre des fonctionnalités avancées d'analyse de capacité pour les infrastructures virtualisées.
+
+Ces solutions présentent cependant plusieurs limites dans le contexte de ce stage. D'une part, elles sont conçues pour fonctionner avec des infrastructures cloud ou des hyperviseurs spécifiques, et ne s'intègrent pas nativement avec Zabbix, l'outil de supervision déjà déployé au sein de l'entreprise. D'autre part, ce sont des solutions propriétaires, souvent coûteuses et peu adaptées à un usage sur mesure, ce qui limite la possibilité d'adapter la logique de classification aux spécificités de l'infrastructure de l'entreprise.
+\newpage
+
+Il existe également des approches open-source ou académiques basées sur l'apprentissage automatique pour la prévision de charge (séries temporelles, régression, modèles de type Prophet ou ARIMA), mais ces approches nécessitent généralement un volume de données conséquent et une phase d'entraînement, ce qui les rend moins adaptées à un déploiement rapide sur une infrastructure hétérogène disposant d'un historique limité.
+
+C'est dans ce contexte que se positionne la solution développée durant ce stage : une approche légère, directement intégrée aux données Zabbix déjà collectées par l'entreprise, combinant une classification par règles explicables (plutôt qu'un modèle boîte noire) et une couche de prévision simple basée sur l'analyse de tendance, offrant ainsi un bon compromis entre rapidité de mise en œuvre, explicabilité des résultats et adéquation avec l'infrastructure existante.
+
+\section{Cahier des charges}
+
+\subsection{Objectif principal}
+
+L'objectif principal fixé pour ce stage est la conception et le développement d'un système d'analyse intelligent capable, à partir des données historiques de monitoring Zabbix, de classer chaque machine selon trois statuts :
+L'objectif principal fixé pour ce stage est la conception et le développement d'un système d'analyse intelligent capable, à partir des données historiques de monitoring Zabbix, de classer chaque machine selon trois statuts : \textbf{sous-dimensionnée (undersized)}, \textbf{sur-dimensionnée (oversized)} ou \textbf{correctement dimensionnée (good)}. Les critères précis permettant d'attribuer chacun de ces statuts sont détaillés en section \ref{sec:indicateurs} du chapitre 4.
+
+Chaque classification doit être accompagnée d'une recommandation opérationnelle claire (ajout de vCPU, augmentation de la RAM, réduction de ressources allouées, extension de l'espace disque, ou maintien de la configuration actuelle).
+
+
+\newpage
+\subsection{Objectif secondaire : prévision proactive}
+
+Au-delà du diagnostic de l'état courant, le système doit intégrer une couche de prévision permettant de détecter les tendances de consommation et d'estimer si une machine actuellement bien dimensionnée risque d'atteindre un seuil critique dans un futur proche, avec une date de risque estimée.
+
+\subsection{Fonctionnalités attendues}
+
+Le cahier des charges initial définit les fonctionnalités suivantes :
+\begin{enumerate}
+    \item Extraction des données de monitoring via l'API Zabbix ;
+    \item Stockage et structuration des métriques historiques ;
+    \item Nettoyage et préparation des données en vue de leur analyse ;
+    \item Définition de règles et d'indicateurs de dimensionnement ;
+    \item Construction d'un moteur de classification du statut de chaque machine ;
+    \item Intégration d'un module de prévision des risques de saturation future ;
+    \item Génération de recommandations accompagnées d'explications ;
+    \item Restitution des résultats via un tableau de bord ou un rapport.
+\end{enumerate}
+\newpage
+
+
+\section{Présentation de la solution proposée}
+
+Pour répondre à ce cahier des charges, la solution développée durant ce stage repose sur une architecture en pipeline, structurée en plusieurs modules indépendants et complémentaires.\\
+
+Dans un premier temps, en l'absence d'accès à un parc de machines virtuelles réel durant la phase de développement, un \textbf{générateur de données simulées} a été mis en place. Il injecte, via le protocole Zabbix Sender, des métriques synthétiques représentatives de quatre profils de machines distincts (sous-dimensionnée, sur-dimensionnée, correctement dimensionnée, et un profil à dérive progressive destiné à tester le futur module de prévision), enrichies d'anomalies ponctuelles pour renforcer le réalisme du jeu de données de test.\\
+
+
+Un module d'\textbf{extraction} interroge ensuite l'API Zabbix pour récupérer l'historique de ces métriques sur une fenêtre glissante. Les données brutes obtenues sont ensuite prises en charge par un module de \textbf{nettoyage et de structuration}, chargé de dédupliquer les points, de détecter les valeurs hors bornes, de segmenter les données en sessions continues, et de les réorganiser dans un format exploitable pour l'analyse croisée entre métriques.\\
+
+
+Le cœur du système repose sur un \textbf{moteur de classification} basé sur des règles de seuils appliquées à des indicateurs statistiques robustes (percentiles), calculés sur une fenêtre récente représentative de l'état actuel de chaque machine. Cette approche, conforme à la recommandation du sujet de privilégier dans un premier temps une classification fiable à base de règles, constitue la fondation sur laquelle s'appuieront les développements ultérieurs : moteur de recommandation, module de prévision, et interface de restitution des résultats.\\
+
+Chacune de ces étapes est détaillée dans le chapitre 3 (Méthodologie et outils utilisés), et l'architecture complète du pipeline est représentée graphiquement dans le diagramme d'architecture du chapitre 5.
+% =====================================================
+\chapter{Présentation de l'organisme d'accueil}
+
+\section{Présentation générale de l'entreprise}
+
+HPS  est une multinationale marocaine spécialisée dans l'édition de solutions logicielles de paiement électronique, destinées aux émetteurs, acquéreurs, processeurs, organisations de vente indépendantes, commerçants, opérateurs de réseaux mobiles ainsi qu'aux switches nationaux et régionaux à travers le monde.
+
+\subsection{Historique}
+
+Fondée en 1995 à Casablanca par un groupe d'experts marocains de la monétique, dont Mohamed Horani et Abdeslam Alaoui Smaili, HPS s'est rapidement imposée comme un acteur de référence du secteur : dès décembre 1996, elle devient la première entreprise de monétique introduite à la Bourse de Casablanca. L'entreprise a ensuite construit sa croissance autour de deux axes stratégiques : l'innovation produit et l'expansion internationale. Elle est certifiée ISO 9001 depuis 2003 pour l'ensemble de ses activités.\\
+
+
+Au fil des années, HPS a renforcé son empreinte internationale par l'ouverture de bureaux dans de nombreux pays (Europe, Singapour, Afrique du Sud, Inde, Australie, entre autres) et par plusieurs acquisitions stratégiques, parmi lesquelles Acpqualife (2010, test et qualification logicielle), IPRC (2021, télégestion et supervision des systèmes de paiement) et, plus récemment, CR2 (2024, solutions bancaires numériques).
+\newpage
+\subsection{Activité et solutions}
+
+HPS conçoit, développe et commercialise \textbf{PowerCARD}, une suite logicielle intégrée couvrant l'ensemble de la chaîne de valeur du paiement électronique : émission et gestion de cartes bancaires, gestion du crédit, acquisition commerçants, surveillance de la fraude, commerce électronique, paiement mobile, gestion des distributeurs automatiques de billets et des terminaux de paiement, ainsi que des services de traitement (processing) et de switching. Cette plateforme ouverte permet le traitement de transactions initiées par l'ensemble des canaux et moyens de paiement, et est aujourd'hui utilisée par plus de 500 institutions dans plus de 95 pays.
+
+\subsection{Statut juridique et chiffres clés}
+
+HPS est une société anonyme de droit marocain, cotée à la Bourse de Casablanca depuis 1996. Le groupe emploie aujourd'hui plus de 1 500 collaborateurs répartis à travers une dizaine de bureaux dans le monde, et est labellisé RSE par la CGEM depuis 2012.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|l|l|}
+        \hline
+        \textbf{Raison sociale} & HPS \\
+        \hline
+        \textbf{Statut juridique} & Société anonyme, cotée à la Bourse de Casablanca \\
+        \hline
+        \textbf{Année de création} & 1995 \\
+        \hline
+        \textbf{Siège social} & Casablanca, Maroc \\
+        \hline
+        \textbf{Secteur d'activité} & Édition de logiciels de paiement électronique (monétique) \\
+        \hline
+        \textbf{Produit phare} & PowerCARD \\
+        \hline
+        \textbf{Effectif} & Plus de 1 500 collaborateurs \\
+        \hline
+        \textbf{Présence internationale} & Plus d'une dizaine de bureaux dans le monde \\
+        \hline
+    \end{tabular}
+    \caption{Fiche d'identité de l'entreprise HPS}
+    \label{tab:fiche_hps}
+\end{table}
+
+
+\section{Service d'accueil}
+
+Le stage s'est déroulé au sein du service Infrastructure, DevOps, rattaché à Casa Nearshore. Ce service est notamment en charge de supervision de l'infrastructure, administration système, exploitation des outils de monitoring tels que Zabbix, ce qui constitue le cadre direct dans lequel s'inscrit la problématique traitée durant ce stage.
+
+
+% =====================================================
+\chapter{Méthodologie et outils utilisés}
+ 
+\section{Démarche adoptée}
+ 
+Le cahier des charges du projet propose une démarche structurée en six grandes étapes, allant de la collecte des données de supervision jusqu'à la restitution des résultats via un tableau de bord. Cette approche a été suivie tout au long du stage, en respectant une logique incrémentale : chaque étape s'appuie sur le résultat de la précédente et enrichit progressivement le système.
+ 
+Le projet a été mené selon une méthodologie \textbf{itérative et incrémentale}, proche de l'esprit agile : le socle du système (classification par règles) a d'abord été construit et validé, avant d'y ajouter la couche de prévision (\textit{forecasting}), puis le moteur de recommandation, et enfin le tableau de bord. Cette approche correspond à la recommandation explicite du cahier des charges : \textit{« démarrer avec une couche de classification fiable basée sur des règles, puis ajouter le forecasting pour rendre le système proactif et davantage orienté IA »}.
+
+
+\newpage
+
+
+Afin de clarifier le déroulement de cette démarche, les six étapes suivies durant le stage sont détaillées ci-après, avant d'être synthétisées dans le tableau \ref{tab:methodologie}.
+ 
+\textbf{Collecte des données.} Cette première étape a consisté à se connecter à l'API Zabbix afin de récupérer l'historique des métriques de supervision de chaque machine surveillée : utilisation CPU, utilisation mémoire, utilisation disque, croissance du système de fichiers et charge moyenne du système (\textit{load average}). Elle a permis de constituer un jeu de données brut, organisé par machine et par métrique, servant de matière première à l'ensemble du projet.
+ 
+\textbf{Préparation des données.} Les données extraites ont ensuite été nettoyées, normalisées, agrégées et structurées à l'aide de Python et de Pandas. Cette étape visait à corriger les valeurs manquantes ou aberrantes et à uniformiser les unités et les intervalles de temps, afin d'obtenir un jeu de données fiable et directement exploitable pour l'analyse.
+ 
+\textbf{Logique de dimensionnement.} Sur la base des données préparées, des règles et des indicateurs de classification ont été définis (seuils d'utilisation CPU, RAM, disque, ainsi que la stabilité de ces indicateurs dans le temps). Cette logique permet d'attribuer à chaque machine un statut courant : sous-dimensionnée, sur-dimensionnée ou correctement dimensionnée.
+ 
+\textbf{Prévision (Forecasting).} Une couche d'analyse de tendance a été ajoutée afin d'anticiper les dépassements de seuils futurs, même pour des machines actuellement bien dimensionnées. Cette étape produit un risque futur ainsi qu'une date de risque prédite, permettant d'adopter une approche proactive plutôt que purement corrective.
+ 
+\textbf{Moteur de recommandation.} Les résultats de classification et de prévision ont ensuite été traduits en actions opérationnelles concrètes (ajout de vCPU, augmentation de la RAM, réduction de ressources, etc.), chacune accompagnée d'une explication claire justifiant la recommandation proposée.
+ 
+\textbf{Tableau de bord.} Enfin, l'ensemble de ces résultats a été restitué au sein d'une interface simple de supervision, offrant une vue visuelle des machines, de leurs statuts, de leurs prévisions et des actions recommandées, destinée à faciliter la prise de décision opérationnelle.
+ 
+ 
+\begin{table}[H]
+    \centering
+    \begin{tabular}{@{}p{4.2cm}p{6.5cm}p{4cm}@{}}
+        \toprule
+        \textbf{Étape} & \textbf{Description} & \textbf{Résultat attendu} \\
+        \midrule
+        Collecte des données & Connexion à l'API Zabbix et récupération des métriques historiques (CPU, RAM, disque, load average). & Jeu de données brut par machine et par métrique. \\
+        \addlinespace
+        Préparation des données & Nettoyage, normalisation, agrégation et structuration des métriques collectées. & Jeu de données fiable, prêt pour l'analyse. \\
+        \addlinespace
+        Logique de dimensionnement & Définition de règles et d'indicateurs de classification (seuils CPU, RAM, disque, tendances). & Statut courant : sous-dimensionnée, sur-dimensionnée ou correcte. \\
+        \addlinespace
+        Prévision (Forecasting) & Analyse des tendances et estimation des dépassements de seuils futurs. & Risque futur et date de risque prédite. \\
+        \addlinespace
+        Moteur de recommandation & Traduction des résultats d'analyse en actions opérationnelles explicables. & Recommandation claire accompagnée d'une justification. \\
+        \addlinespace
+        Tableau de bord & Restitution des résultats dans une interface simple de supervision et d'aide à la décision. & Vue visuelle des machines, statuts, prévisions et actions. \\
+        \bottomrule
+    \end{tabular}
+    \caption{Démarche méthodologique adoptée }
+    \label{tab:methodologie}
+\end{table}
+
+Le tableau \ref{tab:methodologie} synthétise cette démarche en précisant, pour chacune des six étapes, la description des tâches réalisées ainsi que le résultat attendu à l'issue de l'étape.\\
+
+
+Sur la base de cette démarche, un planning prévisionnel a été établi afin de répartir la charge de travail sur l'ensemble de la durée du stage. Les phases les plus techniques, à savoir le développement du module de prévision et la conception du tableau de bord, se sont vu allouer davantage de temps que les phases d'étude préalable ou de développement du moteur de recommandation, dont la complexité est moindre une fois la logique de classification en place. 
+
+%\begin{comment}
+ 
+\begin{table}[H]
+    \centering
+    \begin{tabular}{@{}ll@{}}
+        \toprule
+        \textbf{Phase} & \textbf{Durée indicative} \\
+        \midrule
+        Étude du cahier des charges et prise en main de Zabbix & 1 semaine \\
+        Extraction et préparation des données (API Zabbix) & 1 semaines \\
+        Conception de la logique de dimensionnement (règles) & 1 semaine \\
+        Développement du module de prévision (forecasting) & 2 semaines \\
+        Développement du moteur de recommandation & 1 semaine \\
+        Conception et développement du tableau de bord & 1 semaine \\
+        Tests, validation et documentation finale & 1 semaine \\
+        \bottomrule
+    \end{tabular}
+    \caption{Planning prévisionnel du stage}
+    \label{tab:planning}
+\end{table}
+ %\end{comment}
+\section{Outils et technologies utilisés}
+ 
+Les outils et technologies utilisés dans ce projet correspondent à la stack suggérée dans le cahier des charges, choisie pour sa cohérence avec un projet de type data/IA appliqué à la supervision d'infrastructure.
+ %\begin{comment}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{@{}p{4.5cm}p{9cm}@{}}
+        \toprule
+        \textbf{Catégorie} & \textbf{Outils utilisés} \\
+        \midrule
+        Source de données & API Zabbix (extraction des métriques historiques de supervision) \\
+        \addlinespace
+        Traitement des données & Python, Pandas (nettoyage, agrégation, structuration des métriques) \\
+        \addlinespace
+         Prévision (Forecasting) & Régression linéaire (NumPy) et calcul du coefficient de détermination
+         ($R^2$) sur fenêtre glissante\\
+        \addlinespace
+        Stockage des données & PostgreSQL (stockage des métriques historiques, résultats de
+        classification, recommandations et prévisions) \\
+        \addlinespace
+        Tableau de bord & Grafana, connecté directement à PostgreSQL \\
+        \addlinespace
+        Déploiement & Docker (conteneurisation) \\
+        \addlinespace
+        Gestion de version & Git / GitHub (versionning du code source) \\
+        \bottomrule
+    \end{tabular}
+    \caption{Outils et technologies utilisés dans le projet}
+    \label{tab:outils}
+\end{table}
+ %\end{comment}
+
+\newpage
+
+ Python a été retenu comme langage principal pour sa richesse en bibliothèques de
+traitement de données (Pandas, NumPy), ainsi que pour sa large adoption dans
+l'écosystème data/IA. \\
+
+Le choix de PostgreSQL plutôt qu'une base NoSQL s'explique
+par la nature structurée et relationnelle des données manipulées (machines,
+métriques, statuts, recommandations), qui se prête naturellement à un modèle
+relationnel, ainsi que par la maturité et la fiabilité de cette base pour le
+stockage de séries temporelles.\\
+
+Enfin, conformément à la recommandation du
+cahier des charges, une approche de classification par règles a été privilégiée
+dans un premier temps plutôt qu'un modèle d'apprentissage supervisé, afin de
+garantir l'explicabilité des résultats et de constituer une base fiable avant
+d'envisager, à terme, des approches plus avancées d'apprentissage automatique.
+ 
+% =====================================================
+\chapter{Réalisation et travail effectué}
+ 
+\section{Analyse des besoins}
+ 
+Avant toute phase de développement, une analyse approfondie des besoins a été menée afin d'identifier précisément les données disponibles, les fonctionnalités attendues du système, ainsi que les critères permettant de définir le statut de dimensionnement de chaque machine. Cette analyse constitue le socle sur lequel repose l'ensemble de la conception présentée dans les chapitres suivants.
+ 
+\subsection{Nature et structure des données disponibles}
+ 
+Une première analyse a porté sur les données de supervision collectées par Zabbix : leur fréquence de collecte, leur granularité (par machine et par métrique), la profondeur d'historique disponible, ainsi que les modalités d'accès via l'API Zabbix. Cette analyse était nécessaire pour évaluer la faisabilité des traitements envisagés (nettoyage, agrégation, détection de tendances) et pour anticiper les éventuelles limites des données, telles que des valeurs manquantes, des irrégularités de collecte ou une hétérogénéité entre les différentes machines surveillées.
+ 
+\subsection{Besoins fonctionnels}
+ 
+À partir du cahier des charges, les besoins fonctionnels du système ont été formalisés. Le système doit être capable de :
+\begin{itemize}
+    \item extraire automatiquement les données de supervision depuis Zabbix ;
+    \item nettoyer et structurer ces données pour les rendre exploitables ;
+    \item classifier chaque machine selon trois statuts (sous-dimensionnée, sur-dimensionnée ou correctement dimensionnée) à partir d'indicateurs de performance ;
+    \item détecter les tendances d'évolution des ressources afin d'anticiper un futur risque de saturation ;
+    \item générer des recommandations claires et justifiées pour chaque machine ;
+    \item restituer l'ensemble de ces informations via un tableau de bord lisible et exploitable par les équipes opérationnelles.
+\end{itemize}
+ 
+\subsection{Définition des indicateurs et des statuts de dimensionnement}
+ \label{sec:indicateurs}
+Une attention particulière a été portée à la définition précise des trois statuts de dimensionnement, car ils constituent le cœur de la logique métier du système :
+ 
+\begin{itemize}
+    \item une machine est \textbf{sous-dimensionnée} lorsqu'elle ne dispose pas de suffisamment de ressources pour sa charge de travail, ce qui se traduit par une utilisation CPU élevée, une pression mémoire importante ou une charge système répétée ;
+    \item une machine est \textbf{sur-dimensionnée} lorsqu'elle dispose de plus de ressources allouées que ce qu'elle utilise réellement, avec une utilisation CPU et RAM faible et stable sur une longue période ;
+    \item une machine est \textbf{correctement dimensionnée} lorsque ses métriques restent stables dans des seuils normaux, sans tendance à la saturation.
+\end{itemize}
+ 
+
+ 
+\subsection{Besoins non fonctionnels}
+ 
+Au-delà des fonctionnalités, certains besoins non fonctionnels ont également été identifiés :
+\begin{itemize}
+    \item \textbf{Explicabilité} : les statuts et recommandations doivent être compréhensibles par des équipes non expertes en IA, et non se limiter à une simple sortie de modèle ;
+    \item \textbf{Fiabilité sur données historiques} : le système doit pouvoir traiter des historiques suffisamment longs pour détecter des tendances significatives, sans être perturbé par des variations ponctuelles ;
+    \item \textbf{Simplicité d'utilisation} : le tableau de bord final doit permettre une lecture rapide par des équipes opérationnelles, sans compétences techniques particulières ;
+    \item \textbf{Évolutivité} : l'architecture doit permettre d'ajouter facilement de nouvelles machines ou de nouveaux indicateurs sans remettre en cause la logique existante.
+\end{itemize}
+
+\section{Mise en place de l'environnement de travail}
+
+Avant de développer les modules d'analyse, un environnement de travail conteneurisé a été mis en place à l'aide de \textbf{Docker Compose}, afin de disposer d'une infrastructure Zabbix complète et reproductible pour le développement et les tests.
+
+Cet environnement comprend :
+\begin{itemize}
+    \item une base de données \textbf{MySQL} dédiée à Zabbix, stockant la configuration et l'historique de supervision ;
+    \item le \textbf{serveur Zabbix}, chargé de la réception et du traitement des données de supervision ;
+    \item l'\textbf{interface web Zabbix}, permettant la configuration des hôtes et la consultation des données via l'API ;
+    \item quatre \textbf{agents Zabbix}, simulant autant de machines supervisées distinctes ;
+    \item un service \textbf{Injector}, développé spécifiquement pour ce projet, chargé d'injecter des métriques synthétiques dans Zabbix via l'API, représentatives de différents profils de charge ;
+    \item une base de données \textbf{PostgreSQL} dédiée, séparée de celle de Zabbix, destinée à stocker les données structurées, les résultats de classification, les prévisions et les recommandations générées par le système.
+\end{itemize}
+
+Cette architecture conteneurisée présente plusieurs avantages : elle garantit un environnement reproductible et facilement partageable, elle isole les données propres au projet (base PostgreSQL) de celles de Zabbix, et elle permet de tester le système de bout en bout sans dépendre d'un accès à l'infrastructure réelle de production durant la phase de développement.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{docker.png}
+    \caption{Architecture de l'environnement de développement conteneurisé}
+    \label{fig:docker_archi}
+\end{figure}
+\newpage
+\section{Mise en œuvre / Développement}
+\subsection{Mise en place du générateur de données simulées}
+
+En l'absence d'accès à un parc de machines virtuelles réel durant la phase
+de développement, un générateur de données simulées a été développé afin
+de constituer un jeu de données réaliste et exploitable pour la mise au
+point du système. Ce générateur injecte des métriques synthétiques dans
+Zabbix via le protocole Zabbix Sender.
+
+\paragraph{Découverte dynamique des hosts.}
+Plutôt qu'une liste de machines codée en dur, le générateur interroge
+l'API Zabbix afin de découvrir automatiquement l'ensemble des hosts
+appartenant à un groupe dédié (\texttt{Rightsizing}). Cette approche
+garantit que l'ajout d'une nouvelle machine au système ne nécessite
+aucune modification du code : il suffit de l'affecter au groupe
+correspondant dans Zabbix pour qu'elle soit prise en charge, aussi bien
+par le générateur que par le module d'extraction.
+
+\paragraph{Rotation dynamique de profils.}
+Une première version du générateur assignait un profil de charge fixe
+à chaque machine simulée (une machine toujours sous-dimensionnée, une
+toujours sur-dimensionnée, etc.). Cette approche s'est révélée peu
+représentative d'un parc réel, où l'état d'une machine évolue dans le
+temps. Le générateur a donc été fait évoluer vers un système de
+\textbf{rotation de profils} : chaque machine alterne périodiquement
+entre les trois profils de base (sous-dimensionnée, sur-dimensionnée,
+correctement dimensionnée), avec une phase de transition progressive
+de deux heures entre deux profils, suivie d'une période stable de
+durée aléatoire (entre quatre et dix heures), avant qu'une nouvelle
+transition ne soit déclenchée. Cette conception permet d'obtenir un
+jeu de données varié et réaliste, indispensable pour valider la
+robustesse du moteur de classification face à des changements d'état
+fréquents.
+
+\paragraph{Profil dédié à la validation du forecasting.}
+Le module de prévision  repose sur
+la détection d'une tendance significative sur une fenêtre de sept à
+quinze jours. Or, la rotation rapide des profils décrite ci-dessus
+génère des cycles de quelques heures, incompatibles avec la détection
+d'une tendance longue : sur une fenêtre de plusieurs jours, les phases
+de hausse et de baisse successives s'annulent statistiquement,
+empêchant toute régression fiable (coefficient de détermination
+$R^2$ systématiquement faible). Un profil supplémentaire, dit de
+\textbf{dérive lente}, a donc été introduit : une machine dédiée
+dérive de façon continue et monotone d'un état correctement
+dimensionné vers un état critique sur une durée de dix jours, avant de
+revenir à son état initial et de recommencer un nouveau cycle. Ce
+profil, appliqué à une machine spécifique (\texttt{docker-host-05}),
+permet de valider empiriquement le module de prévision dans des
+conditions représentatives d'une dérive réelle, tout en conservant les
+autres machines pour la validation du module de classification.
+
+\paragraph{Anomalies ponctuelles.}
+Des anomalies ponctuelles (pics de charge isolés, valeurs aberrantes
+sur une ou plusieurs métriques simultanément) sont également injectées
+aléatoirement, indépendamment du profil en cours, afin de renforcer le
+réalisme du jeu de données et de vérifier la robustesse du système de
+classification face à des variations non représentatives de l'état
+général d'une machine.
+
+\paragraph{Persistance de l'état de simulation.}
+
+Enfin, l'état de chaque machine simulée (profil courant, progression
+de la dérive, niveau de remplissage du disque) est persisté sur disque
+et rechargé au démarrage du service. Cette précaution garantit la
+continuité de la simulation malgré les redémarrages du conteneur,
+inhérents à un environnement de développement.
+
+\subsection{Exemple d'implémentation}
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{rightsizing_code.png}
+    \caption{Exemple d'implémentation}
+    \label{fig:Exemple d'implémentation}
+  \end{figure}
+
+ \subsection{Extraction incrémentale des données }
+
+Le module d'extraction interroge l'API Zabbix (méthodes \texttt{hostgroup.get},
+\texttt{host.get}, \texttt{item.get} et \texttt{history.get}) afin de récupérer
+l'historique des cinq métriques suivies pour chaque machine du groupe
+surveillé : utilisation CPU, mémoire disponible, taux d'occupation disque,
+volume disque utilisé et charge système moyenne.
+
+Une première version de ce module récupérait systématiquement les sept
+derniers jours d'historique à chaque exécution, ce qui générait une forte
+redondance entre extractions successives. Le module a été fait évoluer vers
+un mode \textbf{incrémental} : une table dédiée (\texttt{extraction\_state})
+conserve, pour chaque couple machine/métrique, l'horodatage du dernier point
+déjà extrait. Chaque nouvelle exécution ne récupère ainsi que les points
+postérieurs à ce dernier horodatage, réduisant considérablement le volume de
+données transférées et le temps d'exécution du pipeline, tout en conservant
+la possibilité d'un premier chargement complet (sur une fenêtre de quinze
+jours) pour toute nouvelle machine détectée.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{extract.png}
+    \caption{Capture code extract.py}
+    \label{fig:Capture code extract.py}
+  \end{figure}
+\newpage
+\subsection{Nettoyage et structuration des données }
+
+Les données brutes extraites sont ensuite prises en charge par un module de
+nettoyage, chargé de :
+\begin{itemize}
+    \item détecter les valeurs situées hors des bornes physiquement valides
+    pour chaque métrique (par exemple, un pourcentage d'utilisation CPU
+    compris entre 0 et 100), sans les supprimer mais en les marquant comme
+    invalides (\texttt{is\_valid = FALSE}), afin de conserver une traçabilité
+    complète des données ;
+    \item segmenter l'historique de chaque machine en \textbf{sessions}
+    continues, un nouveau segment étant créé dès qu'un écart supérieur à cinq
+    minutes est constaté entre deux points consécutifs. Cette segmentation
+    permet de distinguer les interruptions de collecte (redémarrage de
+    service, coupure réseau) d'un historique réellement continu.
+\end{itemize}
+
+Seules les données marquées comme valides sont ensuite exploitées par les
+modules de classification et de prévision.
+
+\subsection{Moteur de classification }
+
+Le moteur de classification détermine le statut courant de chaque machine
+à partir des données nettoyées. Deux choix de conception méritent d'être
+détaillés.
+\paragraph{Indicateurs statistiques robustes.}
+Plutôt que d'utiliser directement les valeurs instantanées, le moteur calcule
+des indicateurs statistiques sur une fenêtre récente : le 95\textsuperscript{e}
+percentile pour l'utilisation CPU, l'occupation disque et la charge système
+(indicateurs pour lesquels un dépassement ponctuel doit être détecté), et le
+5\textsuperscript{e} percentile pour la mémoire disponible (dont une valeur
+ponctuellement basse est révélatrice d'une pression mémoire). Ce choix,
+retenu après une phase d'expérimentation détaillée en section~6.2, permet
+d'obtenir une classification stable, peu sensible aux pics isolés, contrairement
+à une simple valeur moyenne ou instantanée.
+
+\paragraph{Fenêtre d'analyse restreinte à l'état courant.}
+La classification est calculée sur les dernières vingt-quatre heures de
+chaque session, et non sur l'intégralité de l'historique disponible. Ce choix
+est essentiel : une session continue pouvant s'étendre sur plusieurs jours,
+une classification calculée sur l'ensemble de la session diluerait une
+dérive récente dans une majorité de données anciennes, retardant sa
+détection. Une exigence de volume minimal de points sur cette fenêtre
+(\texttt{MIN\_POINTS\_PER\_SESSION}) permet par ailleurs d'écarter les
+sessions trop courtes, pour lesquelles un calcul de percentile ne serait pas
+statistiquement représentatif ; ces cas sont classés dans un statut dédié
+(\texttt{insufficient\_data}) plutôt que de produire une classification peu
+fiable.
+
+Chaque classification produite est accompagnée d'une justification textuelle
+précisant les indicateurs à l'origine du statut attribué, garantissant
+l'explicabilité exigée par le cahier des charges.
+
+\subsection{Moteur de recommandation }
+
+Le moteur de recommandation traduit chaque classification en une ou plusieurs
+actions opérationnelles. Pour le statut \textit{sous-dimensionnée}, chaque
+indicateur ayant dépassé son seuil (CPU, mémoire, disque, charge système) est
+examiné individuellement, permettant de proposer une action ciblée
+(par exemple, l'ajout de vCPU si seul le CPU est en cause, sans recommander
+inutilement une extension de disque). Pour le statut \textit{sur-dimensionnée},
+une réduction des ressources allouées est proposée, accompagnée d'une
+justification chiffrée sur l'ensemble des indicateurs. Aucune action n'est
+recommandée pour une machine correctement dimensionnée, et aucune décision
+n'est prise en cas de données insuffisantes, conformément au principe de
+prudence retenu pour l'ensemble du système.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{recommend.png}
+    \caption{Extrait code recommend.py}
+    \label{fig:Capture code recommend.py}
+  \end{figure}
+\subsection{Migration vers une base de données relationnelle}
+
+Le stockage initial du pipeline reposait sur des fichiers CSV horodatés,
+générés à chaque exécution. Cette approche, adaptée à une phase de
+développement initiale, présentait plusieurs limites : absence d'historique
+consolidé, impossibilité d'extraction incrémentale, et incompatibilité avec
+un outil de visualisation tel que Grafana, qui nécessite une source de
+données interrogeable.
+
+Une base de données PostgreSQL a donc été mise en place, structurée en six
+tables : \texttt{metrics\_raw} (données brutes), \texttt{extraction\_state}
+(suivi de l'extraction incrémentale), \texttt{metrics\_clean} (données
+validées et segmentées en sessions), \texttt{classifications},\\
+\texttt{recommendations} et \texttt{forecasts}. Les tables de résultats
+sont alimentées en mode \textit{append-only} : chaque exécution du pipeline
+ajoute de nouvelles lignes plutôt que d'écraser les résultats précédents,
+ce qui permet de conserver un historique complet de l'évolution du
+diagnostic de chaque machine dans le temps. Une vue dédiée
+(\texttt{latest\_classification\_per\_host}) permet d'accéder rapidement au
+dernier statut connu de chaque machine, sans recalcul.
+
+\subsection{Module de prévision }
+\label{sec:forecasting}
+
+Conformément à l'objectif secondaire du cahier des charges, un module de
+prévision a été développé afin de détecter, parmi les machines actuellement
+correctement dimensionnées, celles dont la tendance de consommation laisse
+présager un risque de saturation future.
+
+\paragraph{Principe.}
+Pour chaque machine classée \textit{correctement dimensionnée}, une
+régression linéaire est calculée sur chacune des quatre métriques suivies,
+à partir des données valides des sept à quinze derniers jours. La pente de
+cette régression représente le taux de variation moyen de la métrique par
+jour ; son extrapolation permet d'estimer la date à laquelle le seuil
+critique correspondant serait atteint si la tendance observée se poursuivait.
+
+\paragraph{Filtrage du bruit statistique.}
+Une régression linéaire produit systématiquement une pente non nulle, même
+sur des données parfaitement stables. Afin de ne retenir que les tendances
+réellement significatives, deux critères cumulatifs sont appliqués : la
+pente doit dépasser un seuil minimal par jour, propre à chaque métrique, et
+le coefficient de détermination ($R^2$) de la régression doit être
+supérieur à 0,5, garantissant que la droite obtenue représente fidèlement
+l'évolution réelle des points observés. Une machine ne remplissant pas ces
+deux critères sur aucune de ses métriques est classée comme stable.
+
+\paragraph{Validation empirique.}
+Cette double condition a été validée expérimentalement : une première
+évaluation, menée sur les quatre machines simulées avec rotation de profils
+(voir section~4.3.1), a montré un coefficient $R^2$ systématiquement inférieur
+au seuil retenu, en raison des cycles courts (six à douze heures) induits par
+la rotation, incompatibles avec une régression sur plusieurs jours. Cette
+observation a conduit à l'introduction d'une machine simulée dédiée, suivant
+une dérive lente et continue sur dix jours, permettant de valider que le
+module détecte correctement une tendance réelle lorsqu'elle est présente.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{forecast.png}
+    \caption{Extrait code forecast.py}
+    \label{fig:Capture code forecas.py}
+  \end{figure}
+
+\subsection{Tableau de bord }
+
+Les résultats produits par le pipeline sont restitués via un tableau de bord
+Grafana, connecté directement à la base PostgreSQL. Le tableau de bord
+comprend une vue de synthèse (répartition des machines par statut), une
+table détaillée présentant, pour chaque machine, son statut courant, la
+date de sa dernière analyse et l'action recommandée associée, ainsi qu'un
+suivi temporel de l'évolution des métriques par machine. Ce choix
+d'outil, plutôt qu'un tableau de bord développé sur mesure (par exemple
+avec Streamlit, envisagé dans une première itération), permet de bénéficier
+d'un outil de visualisation mature et déjà présent dans l'écosystème de
+supervision de l'entreprise. 
+
+ 
+%==========================================================
+\chapter{ Conception du système}
+
+\section{Les Acteurs du Système}
+
+L'identification des acteurs constitue une étape préalable à la modélisation UML, car elle permet de délimiter les frontières du système et de définir qui (ou quoi) interagit avec lui. Dans le cadre de ce projet, deux acteurs principaux ont été identifiés :
+
+\begin{itemize}
+    \item \textbf{Administrateur Infrastructure / Ingénieur DevOps} : il s'agit de l'acteur principal du système. Il consulte le tableau de bord pour visualiser le statut de dimensionnement des machines, déclenche ou planifie les analyses, consulte les prévisions et les recommandations générées, et exploite ces informations pour décider des actions à mener sur l'infrastructure (redimensionnement, surveillance renforcée, etc.).
+    \item \textbf{Zabbix} : il s'agit d'un acteur secondaire, représentant le système externe de supervision. Zabbix n'interagit pas directement avec l'interface utilisateur, mais alimente le système en données historiques de supervision (CPU, RAM, disque, etc.) via son API, ce qui en fait un acteur à part entière du point de vue de la modélisation.
+\end{itemize}
+\newpage
+\section{Modélisation UML}
+\subsection{Définition de l'UML}
+UML  est un langage de modélisation graphique standardisé, utilisé dans le domaine du génie logiciel pour visualiser, spécifier, construire et documenter les artefacts d'un système logiciel. Il a été normalisé par l'OMG et constitue aujourd'hui le standard le plus utilisé pour la conception orientée objet.\\
+UML propose un ensemble de diagrammes répartis en deux grandes catégories : les \textbf{diagrammes structurels}, qui décrivent la composition statique du système (classes, composants, déploiement), et les \textbf{diagrammes comportementaux}, qui décrivent la dynamique et les interactions entre les éléments du système (cas d'utilisation, séquence, activité).\\
+
+\subsection{Diagramme de Cas d'Utilisation}
+\subsubsection*{Définition}
+Le diagramme de cas d'utilisation est un diagramme comportemental UML qui représente les interactions entre les acteurs extérieurs et le système. Il permet d'identifier et de décrire les fonctionnalités offertes par le système du point de vue de l'utilisateur final, sans entrer dans les détails techniques de leur implémentation. Chaque cas d'utilisation représente une action ou un service que le système met à disposition d'un acteur.\\
+Un acteur représente tout élément externe qui interagit avec le système, qu'il s'agisse d'un utilisateur humain ou d'un système tiers. Les relations entre cas d'utilisation peuvent être de type \textbf{include} (un cas d'utilisation en inclut systématiquement un autre) ou \textbf{extend} (un cas d'utilisation étend optionnellement un autre).
+
+
+\subsubsection*{Diagramme de Cas d'Utilisation}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{usecase.png}
+    \caption{Diagramme de cas d'utilisation}
+    \label{fig:cas_utilisation}
+\end{figure}
+\newpage
+\subsubsection{Description}
+Ce diagramme représente les interactions entre les acteurs et le système de recommandation de dimensionnement.\\
+Le Responsable Infrastructure est l'acteur principal : il peut consulter le tableau de bord et ajouter une nouvelle machine à surveiller. La consultation du tableau de bord inclut automatiquement l'anticipation des besoins futurs et la réception de recommandations d'action, qui elles-mêmes incluent la détection des machines mal dimensionnées.\\
+L'Outil de supervision (Zabbix), quant à lui, agit comme acteur secondaire en alimentant en continu le système via le cas d'utilisation « Suivre l'état des machines ». Ce diagramme met ainsi en évidence la dépendance du système envers les données de supervision, ainsi que l'enchaînement logique entre détection, prévision et recommandation.
+
+\subsection{Diagramme de Classes}
+\subsubsection*{Définition}
+Le diagramme de classes est un diagramme structurel UML qui représente la structure statique d'un système en décrivant les classes qui le composent, leurs attributs, leurs méthodes et les relations qui les unissent. Il constitue le diagramme central de toute modélisation orientée objet et sert de base à l'implémentation du code.\\
+Les relations entre classes peuvent être de plusieurs types : l'\textbf{association} représente un lien entre deux classes, l'\textbf{agrégation} représente une relation "tout-partie" faible, la \textbf{composition} représente une relation "tout-partie" forte où la partie ne peut exister sans le tout, et l'\textbf{héritage} représente une relation de généralisation entre une classe mère et une classe fille.
+
+\subsubsection*{Diagramme de Classes}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{classes.png}
+    \caption{Diagramme de classes}
+    \label{fig:classes}
+\end{figure}
+\subsubsection{Description}
+Ce diagramme décrit la structure statique des données manipulées par le système. \\
+La classe Host représente une machine supervisée et génère plusieurs MetricPoint, correspondant aux métriques brutes collectées (CPU, mémoire, disque, etc.).\\
+Ces points de mesure sont regroupés en Session, une fenêtre temporelle d'observation, qui produit un ClassificationResult contenant le statut de dimensionnement de la machine (sous-dimensionnée, sur-dimensionnée ou correcte) ainsi que les indicateurs statistiques ayant motivé cette décision.\\
+Ce résultat est ensuite traduit en une Recommendation concrète, et peut être complété par un ForecastResult lorsque le statut est jugé correct mais qu'une tendance à risque est détectée, permettant d'anticiper une dégradation future. Ce modèle garantit une traçabilité complète entre les données brutes et les recommandations finales.
+
+\subsection{Diagramme de Séquence}
+\subsubsection*{Définition}
+Le diagramme de séquence est un diagramme comportemental UML qui représente les interactions entre les différents éléments d'un système (acteurs, composants, objets) en mettant l'accent sur l'ordre chronologique des échanges. Il permet de visualiser le déroulement précis d'un scénario, message par message, en illustrant comment les différentes parties du système collaborent pour réaliser une fonctionnalité donnée.\\
+Chaque participant est représenté par une ligne de vie verticale, le long de laquelle se déroulent les échanges de messages, les traitements internes (auto-messages) et les retours de résultats. Les messages synchrones (représentés par une flèche pleine) correspondent à un appel bloquant en attente de réponse, tandis que les messages de retour (flèche en pointillés) représentent la réponse renvoyée à l'émetteur. Ce diagramme est particulièrement utile pour détailler la dynamique d'un processus complexe impliquant plusieurs composants.
+
+
+\subsubsection*{Diagramme de Séquence}
+\begin{figure}[H]
+    \centering
+   \includegraphics[width=1.05\textwidth]{sequence.png}
+    \caption{Diagramme de séquence}
+    \label{fig:sequence}
+\end{figure}
+
+\subsubsection{Description}
+Ce diagramme illustre le déroulement chronologique d'une analyse complète, depuis la récupération des données jusqu'à l'affichage des résultats. \\
+Le Système de recommandation interroge d'abord l'Outil de supervision pour récupérer l'historique des machines, puis exécute en interne trois traitements successifs : le nettoyage et la préparation des données, l'analyse de l'état de chaque machine, et la génération d'une recommandation.\\
+Les résultats sont ensuite transmis au Tableau de bord, qui les affiche au Responsable Infrastructure. Ce diagramme met en évidence le caractère séquentiel et automatisé du processus d'analyse, du recueil des données brutes jusqu'à la restitution opérationnelle.
+\newpage
+\subsection{Diagramme d'Architecture}
+\subsubsection*{Définition}
+Le diagramme d'architecture (ou diagramme de pipeline) est une représentation schématique qui décrit l'organisation générale d'un système en composants ou modules, ainsi que le flux de données qui circule entre eux. Contrairement aux diagrammes UML qui modélisent des aspects précis de la conception orientée objet (structure des classes, comportement dynamique), le diagramme d'architecture offre une vue d'ensemble de haut niveau, permettant de comprendre rapidement comment les différentes briques du système s'articulent, de la source de données jusqu'au résultat final.\\
+Chaque bloc représente un module ou un composant du système, et chaque flèche représente un flux de données ou de traitement transmis d'un module à l'autre. Ce type de diagramme est particulièrement utile en début de rapport technique, car il sert de fil conducteur pour présenter ensuite chaque module en détail.
+
+
+\subsubsection*{Diagramme d'Architecture}
+\begin{figure}[H]
+    \centering
+   \includegraphics[width=1\textwidth]{c4_model.png}
+    \caption{Diagramme d'architecture du système}
+    \label{fig:architecture}
+\end{figure}
+
+\newpage
+\subsubsection{Description}
+La figure ci-dessus présente l'architecture du système sous forme de diagramme de conteneurs (C4). Le Responsable Infrastructure interagit avec le système pour consulter le statut des machines et visualiser les données via Grafana. Le Zabbix Stack (Zabbix-server, Zabbix-web et sa base zabbix-db) supervise les agents hôtes en collectant périodiquement leurs métriques. Ces données alimentent ensuite le Pipeline, qui les traite à travers cinq étapes successives (extraction, nettoyage, classification, forecasting et recommandation) avant de les stocker dans la base Rightsizing-db. Enfin, Grafana interroge cette base en lecture seule pour restituer les résultats sous forme de tableaux de bord.
+\newpage
+
+% =====================================================
+\chapter{Résultats et discussion}
+
+
+\section{Résultats obtenus}
+
+Cette section présente les résultats concrets produits par le système, à travers l'exécution de chaque module du pipeline ainsi que la structure de données qui en résulte au sein de la base PostgreSQL.
+
+\subsection{Exécution du pipeline}
+
+Chaque module du pipeline a été testé individuellement sur les données collectées durant la phase de développement. Les sous-sections suivantes présentent, pour chaque étape, une capture de son exécution ainsi qu'une brève description de son rôle.
+
+\subsubsection{Extraction incrémentale}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{Extraction.png}
+    \caption{Exécution du module d'extraction incrémentale}
+    \label{fig:extract_execution}
+\end{figure}
+
+Le module \texttt{extract.py} découvre dynamiquement les machines appartenant au groupe Zabbix surveillé, puis récupère uniquement les nouveaux points de métriques depuis la dernière extraction, grâce au suivi d'état incrémental.
+
+\subsubsection{Nettoyage et segmentation}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{Cleaning.png}
+    \caption{Exécution du module de nettoyage et de segmentation}
+    \label{fig:clean_execution}
+\end{figure}
+
+Le module \texttt{clean.py} valide les données récupérées et les segmente en sessions continues, en raccordant la numérotation des sessions à l'historique déjà traité afin de ne jamais fragmenter artificiellement une session en cours.
+
+\subsubsection{Classification}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{Classification2.png}
+    \caption{Résultats du moteur de classification}
+    \label{fig:classify_execution}
+\end{figure}
+
+Le module \texttt{classify.py} attribue à chaque session un statut (sous-dimensionnée, sur-dimensionnée, correctement dimensionnée, ou données insuffisantes), accompagné des indicateurs statistiques ayant motivé la décision.
+
+\subsubsection{Recommandation}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{Recommendations.png}
+    \caption{Résultats du moteur de recommandation}
+    \label{fig:recommend_execution}
+\end{figure}
+
+Le module \texttt{recommend.py} traduit chaque classification en action opérationnelle chiffrée, calculée proportionnellement à la capacité de référence de la machine concernée plutôt qu'à partir d'incréments fixes.
+
+\subsubsection{Prévision}
+
+Le module \texttt{forecast.py} évalue, pour chaque machine, une tendance d'évolution par régression linéaire. Une première version de ce module ne traitait que les machines actuellement classées comme correctement dimensionnées, conformément à l'objectif initial de détecter un risque futur avant qu'il ne survienne.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{forecasting.png}
+    \caption{Première version du module de prévision, limitée aux machines correctement dimensionnées}
+    \label{fig:forecast_v1}
+\end{figure}
+
+Sur cette exécution, seules les trois machines correctement dimensionnées à cet instant (\texttt{docker-host-02}, \texttt{docker-host-04}, \texttt{docker-host-05}) sont évaluées. La machine \texttt{docker-host-04} présente une tendance significative sur la mémoire disponible (coefficient de détermination $R^2 = 0{,}587$, supérieur au seuil de fiabilité retenu), avec une date de risque estimée au 8 août 2026.
+
+En confrontant cette conception au tableau d'exemple fourni par le cahier des charges (section~1.4), il est apparu que les machines déjà sous-dimensionnées ou sur-dimensionnées doivent également recevoir un statut prévisionnel -- par exemple, une machine sous-dimensionnée dont la situation continue de s'aggraver doit être signalée comme telle (\textit{« Critical in N days »}), et une machine sur-dimensionnée doit au minimum recevoir une confirmation de stabilité (\textit{« Still oversized »}). Le module a donc été étendu pour couvrir l'ensemble des machines, quel que soit leur statut courant, avec une interprétation différenciée selon ce statut.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{forecast with predicted_risk.png}
+    \caption{Version étendue du module de prévision, couvrant l'ensemble des statuts}
+    \label{fig:forecast_v2}
+\end{figure}
+
+Cette seconde exécution couvre les cinq machines surveillées, chacune recevant un statut prévisionnel adapté à sa situation courante : confirmation de stabilité pour les machines sur-dimensionnées (\texttt{still\_oversized}), absence d'aggravation détectée pour les machines sous-dimensionnées (\texttt{still\_undersized}), et évaluation complète (stable ou risque détecté) pour les machines correctement dimensionnées.
+\subsubsection{Recommandation prévisionnelle}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{recommend_forecast.png}
+    \caption{Résultats du module de recommandation prévisionnelle}
+    \label{fig:recommend_forecast_execution}
+\end{figure}
+
+Le module \texttt{recommend\_forecast.py} traduit les prévisions structurées en un statut prévisionnel lisible, une justification et une recommandation, conformément au format attendu par le cahier des charges (voir tableau d'exemple, section~1.4).
+
+\subsection{Structure de la base de données}
+
+L'ensemble des résultats produits par le pipeline est centralisé dans une base de données PostgreSQL dédiée, structurée en huit tables complémentaires.
+
+\subsubsection{Liste des tables}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{tablesPsql.png}
+    \caption{Liste des tables de la base de données rightsizing-db}
+    \label{fig:db_tables_list}
+\end{figure}
+
+\subsubsection{Rôle des tables}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|l|p{9cm}|}
+        \hline
+        \textbf{Table} & \textbf{Rôle} \\
+        \hline
+        \texttt{metrics\_raw} & Données brutes de supervision extraites de Zabbix, annotées en place (validité, session) après nettoyage \\
+        \hline
+        \texttt{extraction\_state} & Suivi de la dernière extraction par machine et par métrique, permettant l'extraction incrémentale \\
+        \hline
+        \texttt{classifications} & Historique complet des statuts de dimensionnement calculés (append-only) \\
+        \hline
+        \texttt{recommendations} & Actions opérationnelles générées à partir des classifications \\
+        \hline
+        \texttt{forecasts} & Prévisions de tendance calculées pour chaque machine \\
+        \hline
+        \texttt{forecast\_recommendations} & Traduction lisible des prévisions (statut, justification, recommandation) \\
+        \hline
+        \texttt{host\_capacity} & Capacité de référence (vCPU, RAM) par machine, utilisée pour le calcul proportionnel des recommandations \\
+        \hline
+        \texttt{latest\_classification\_per\_host} (vue) & Dernier statut connu de chaque machine, utilisé par le tableau de bord et par le module de prévision \\
+        \hline
+    \end{tabular}
+    \caption{Rôle des tables de la base de données}
+    \label{tab:db_tables_roles}
+\end{table}
+
+Cette structuration en tables normalisées, plutôt qu'un stockage en fichiers plats, permet de conserver l'historique complet des analyses effectuées, de réaliser une extraction incrémentale efficace, et d'alimenter directement un outil de visualisation externe sans traitement intermédiaire.
+
+\subsection{Visualisation des résultats}
+
+Afin de faciliter l'exploitation et l'interprétation des résultats produits par
+le pipeline, une interface de visualisation a été mise en place à l'aide de
+\textbf{Grafana}, connectée directement à la base de données PostgreSQL.
+
+Le tableau de bord constitue la couche de restitution du système. Il permet de
+transformer les résultats issus de la classification, des recommandations et
+de la prévision en informations directement exploitables par l'utilisateur.
+
+La visualisation est organisée en trois niveaux complémentaires :
+\begin{itemize}
+    \item une \textbf{vue générale} permettant d'obtenir une synthèse de
+    l'état de l'infrastructure ;
+    \item une vue dédiée au \textbf{forecasting}, permettant d'identifier les
+    risques futurs et les recommandations préventives ;
+    \item une vue de \textbf{détail par machine}, permettant d'analyser les
+    métriques de consommation d'un hôte particulier.
+\end{itemize}
+
+Les captures présentées dans cette section constituent des exemples
+représentatifs du fonctionnement du tableau de bord. L'infrastructure
+supervisée comporte cinq machines, mais seules certaines d'entre elles sont
+présentées afin d'illustrer les différents cas de fonctionnement sans
+alourdir la présentation des résultats.
+
+\subsubsection{Vue générale du tableau de bord}
+
+La première vue fournit une synthèse de l'état actuel de l'infrastructure.
+Elle présente le nombre de machines appartenant à chaque catégorie de
+dimensionnement : \textit{Good}, \textit{Undersized}, \textit{Oversized} et
+\textit{Données insuffisantes}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{VueGenerale.png}
+    \caption{Vue générale du tableau de bord de dimensionnement}
+    \label{fig:dashboard_overview}
+\end{figure}
+
+Dans l'exemple présenté, le tableau de bord fournit une synthèse des cinq
+machines surveillées et indique leur répartition selon les différents
+statuts. La partie inférieure présente, pour chaque machine, son statut
+actuel, la date de la dernière analyse, l'action recommandée ainsi qu'une
+explication permettant de justifier la décision du système.
+
+Cette vue permet ainsi d'obtenir rapidement une vision globale de
+l'infrastructure tout en conservant la possibilité d'identifier les machines
+nécessitant une intervention.
+
+\subsubsection{Vue prévisionnelle}
+
+La deuxième vue est consacrée au module de \textbf{forecasting}. Elle complète
+la classification actuelle par une analyse de l'évolution future des
+ressources.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{prevision.png}
+    \caption{Vue prévisionnelle des risques et recommandations}
+    \label{fig:dashboard_forecasting}
+\end{figure}
+
+Cette vue présente, pour chaque machine, son statut prévisionnel, la date
+éventuelle du risque, la métrique concernée, la raison de la prédiction ainsi
+que la recommandation associée.
+
+Elle permet notamment de distinguer une situation stable d'une situation
+susceptible de devenir critique dans un futur proche. Dans l'exemple
+présenté, \texttt{docker-host-02} est identifié comme \textit{Critical soon}.
+La métrique \texttt{mem\_available} présente une tendance à la diminution,
+conduisant le système à prédire un dépassement du seuil et à recommander une
+augmentation de la mémoire RAM.
+
+La vue prévisionnelle apporte ainsi une dimension proactive au système en
+permettant d'anticiper certaines situations avant qu'elles ne deviennent
+critiques.
+
+\subsubsection{Analyse détaillée d'une machine}
+
+La troisième vue permet d'approfondir l'analyse d'une machine particulière.
+Elle présente l'évolution temporelle de ses principales métriques de
+consommation ainsi qu'un indicateur synthétique de l'utilisation du disque.
+
+Afin d'illustrer cette fonctionnalité, deux machines présentant des situations
+différentes sont utilisées comme exemples : \texttt{docker-host-01} et
+\texttt{docker-host-02}.
+
+\paragraph{Cas de la machine \texttt{docker-host-01}.}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{detail_host1.png}
+    \caption{Analyse détaillée de la machine \texttt{docker-host-01}}
+    \label{fig:dashboard_host01}
+\end{figure}
+
+La vue détaillée de \texttt{docker-host-01} permet d'observer les différentes
+métriques utilisées par le système. L'utilisation du CPU reste globalement
+faible et stable sur la période observée, tandis que la mémoire disponible
+présente des variations sans tendance critique apparente.
+
+L'évolution du disque montre en revanche une augmentation progressive de
+l'espace utilisé. L'indicateur graphique associé permet de visualiser
+rapidement le niveau actuel d'utilisation du disque.
+
+
+
+\paragraph{Cas de la machine \texttt{docker-host-02}.}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{detail_host2.png}
+    \caption{Analyse détaillée de la machine \texttt{docker-host-02}}
+    \label{fig:dashboard_host02}
+\end{figure}
+
+La seconde machine permet d'illustrer un cas de sous-dimensionnement.
+L'utilisation du CPU reste élevée sur la période observée et la mémoire
+disponible demeure relativement faible. L'espace disque utilisé présente
+également une progression continue.
+
+
+Cette analyse est également cohérente avec la prévision présentée
+précédemment, qui identifie une diminution de la mémoire disponible et un
+risque critique à court terme.
+
+La comparaison de ces deux exemples montre ainsi que le tableau de bord permet
+de représenter des situations différentes et de relier les métriques
+observées aux décisions produites par le système.
+
+\subsubsection{Synthèse de la visualisation}
+
+La mise en place du tableau de bord Grafana permet de regrouper les résultats
+des différents modules du pipeline au sein d'une interface unique. Les trois
+niveaux de visualisation répondent à des objectifs complémentaires :
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3.5cm}|p{5cm}|p{5cm}|}
+        \hline
+        \textbf{Vue} & \textbf{Objectif} & \textbf{Informations principales} \\
+        \hline
+        Vue générale &
+        Superviser l'état global de l'infrastructure &
+        Statuts, nombre de machines, dernières analyses et recommandations \\
+        \hline
+        Vue prévisionnelle &
+        Anticiper les évolutions futures &
+        Statut prévisionnel, date de risque, métrique concernée et recommandation \\
+        \hline
+        Vue détaillée &
+        Analyser une machine particulière &
+        CPU, RAM, disque et évolution temporelle des métriques \\
+        \hline
+    \end{tabular}
+    \caption{Synthèse des niveaux de visualisation du tableau de bord}
+    \label{tab:dashboard_views}
+\end{table}
+
+Ainsi, la visualisation constitue la dernière étape du pipeline. Les données
+collectées depuis Zabbix sont progressivement nettoyées, analysées,
+classifiées et transformées en recommandations et en prévisions, avant
+d'être restituées dans Grafana sous une forme adaptée à la supervision et à
+l'aide à la décision.
+
+
+\section{Difficultés rencontrées}
+
+Plusieurs difficultés techniques ont été rencontrées au cours de ce stage, nécessitant des ajustements progressifs de l'approche initialement envisagée.
+
+\textbf{La prise en main de l'API Zabbix} a été la première étape difficile. Il a fallu comprendre comment fonctionne l'API Zabbix, notamment la structure des requêtes, les méthodes d'authentification, l'organisation des identifiants d'hôtes et de métriques, ainsi que le format de restitution des données historiques. Pour apprendre tout cela, il a été nécessaire de consulter attentivement la documentation officielle et de réaliser plusieurs tests avant de pouvoir extraire correctement et de manière fiable l'historique des métriques nécessaires à l'analyse.
+
+\textbf{Le calibrage des seuils de classification} a été la seconde difficulté, et elle était encore plus significative. Il a fallu définir les seuils qui permettent de distinguer une machine sous-dimensionnée, sur-dimensionnée ou correctement dimensionnée. Contrairement à une classification supervisée classique, il n'y avait pas de jeu de données étiqueté pour entraîner ou valider directement ces seuils. Un premier jeu de seuils, défini de manière empirique à partir des définitions générales du cahier des charges, s'est révélé soit trop sensible, classant à tort des machines comme sous-dimensionnées lors de simples pics ponctuels de charge, soit au contraire trop permissif, ne détectant pas certaines situations de surdimensionnement pourtant évidentes.
+\newpage
+
+\textbf{La robustesse de l'environnement de simulation face aux
+interruptions} a constitué une troisième difficulté. L'environnement de
+développement reposant sur un poste de travail mobile, régulièrement mis en
+veille ou éteint, les conteneurs Docker hébergeant le générateur de données
+étaient fréquemment interrompus puis redémarrés. Or, l'état de progression
+du profil à dérive (position dans la dérive, niveau de remplissage du
+disque) était initialement conservé uniquement en mémoire, et se
+réinitialisait donc à chaque redémarrage, produisant un jeu de données
+incohérent : une dérive censée être monotone repartait périodiquement de
+son état initial. Ce comportement, identifié par l'analyse des résultats de
+classification produits sur plusieurs jours, a été corrigé en persistant
+l'état de simulation sur disque, rechargé automatiquement au démarrage du
+service.
+
+\textbf{Le calibrage de la fenêtre d'analyse du module de prévision} a
+constitué une quatrième difficulté, apparue lors de la validation du module
+de forecasting. Une première évaluation sur les machines simulées, dont le
+profil de charge alterne toutes les six à douze heures, a produit un
+coefficient de détermination ($R^2$) systématiquement faible, quelle que
+soit la machine ou la métrique considérée. L'analyse de ce résultat a
+révélé que la fenêtre de régression, fixée entre sept et quinze jours pour
+correspondre à un contexte de dérive réelle et progressive, englobait
+plusieurs cycles complets d'alternance des profils, dont les phases de
+hausse et de baisse s'annulaient statistiquement. Plutôt que de réduire la
+fenêtre d'analyse -- ce qui aurait dénaturé l'objectif du module, à savoir
+détecter des tendances longues plutôt que des variations court terme déjà
+couvertes par le module de classification -- une machine simulée dédiée,
+suivant une dérive lente et continue sur dix jours, a été introduite
+spécifiquement pour valider le module de prévision dans des conditions
+représentatives de son cas d'usage réel.
+
+
+
+Ces difficultés ont renforcé la pertinence du choix méthodologique initial, à savoir privilégier une approche de classification par règles simples et explicables avant d'envisager des méthodes plus complexes, ce choix ayant permis d'itérer rapidement sur le calibrage des seuils sans dépendre d'un cycle d'entraînement de modèle.
+
+
+\section{Bilan Personnel}
+D’un point de vue personnel, en ayant travaillé dans une équipe sympathique et dynamique,
+ce stage m’a donné une occasion de découvrir la vie au sein d’une grande entreprise. Il m’a
+permis de développer mes capacités d’apprendre rapidement et effectivement, d’être
+autonome en m’appuyant à la fois sur les tutoriaux Internet et l’aide ponctuelle des collègues
+et des tuteurs, d’avoir des responsabilités au travail. De plus, ce stage m’a permis de me
+familiariser avec le mode de fonctionnement d’une équipe projet de taille humaine, ainsi
+qu’avec l’organisation et la hiérarchie d’une équipe dédiée à la réalisation de systèmes
+d’informations.
+
+% =====================================================
+\chapter*{Conclusion générale}
+\addcontentsline{toc}{chapter}{Conclusion générale}
+
+Ce stage de fin d'année, effectué au sein du service Infrastructure/DevOps de HPS, a permis de concevoir et de développer un système intelligent de recommandation pour le dimensionnement des ressources informatiques, à partir des données historiques collectées par l'outil de supervision Zabbix.\\
+
+
+Les objectifs fixés dans le cahier des charges ont été atteints : un pipeline complet a été mis en place, couvrant l'extraction des données via l'API Zabbix, leur nettoyage et leur structuration, la classification de chaque machine selon son statut de dimensionnement à l'aide d'indicateurs statistiques robustes, ainsi que la génération de recommandations explicables. Un environnement de développement conteneurisé, incluant un générateur de données simulées, a également été mis en place pour pallier l'absence d'accès à un parc de machines réel durant la phase de développement.\\
+
+
+Sur le plan personnel, ce stage a été l'occasion de renforcer des compétences techniques concrètes (manipulation d'API de supervision, traitement de données avec Python et Pandas, conteneurisation avec Docker, modélisation UML) ainsi que des compétences transversales telles que l'autonomie dans la résolution de problèmes techniques , à l'image du calibrage des seuils de classification.\\
+
+
+Plusieurs perspectives d'amélioration se dégagent naturellement de ce travail. La principale piste envisagée serait de faire évoluer le moteur de classification actuel, basé sur des règles à seuils, vers un véritable modèle d'apprentissage automatique supervisé ou semi-supervisé. Une telle évolution permettrait au système d'apprendre directement à partir de données historiques réelles et étiquetées, de s'adapter plus finement aux spécificités de chaque machine ou groupe de machines, et de réduire la dépendance à des seuils fixés manuellement, tout en conservant une couche d'explicabilité pour les recommandations produites. Cette évolution s'inscrirait dans la continuité de l'approche méthodologique adoptée durant ce stage, qui consistait précisément à construire d'abord un socle fiable et explicable avant d'envisager des méthodes plus avancées.
+
+
+% =====================================================
+% SITOGRAPHIE
+% =====================================================
+\renewcommand{\bibname}{Sitographie}
+\begin{thebibliography}{99}
+
+\bibitem{ref1} HPS, \textit{HPS}, disponible sur : \url{https://www.hps-worldwide.com/about-hps}.
+\bibitem{ref2} Introduction UML, \textit{Modélisation UML}, disponible sur : \url{https://perso.liris.cnrs.fr/christine.solnon/coursUML.pdf}.
+\bibitem{ref3} Modélisation des diagrammes UML, \textit{Mermaid}, disponible sur : \url{https://mermaid.js.org/}.
+\bibitem{ref4} Installation et Supervision Zabbix, \textit{Zabbix Docs}, disponible sur : 
+\url{ https://www.zabbix.com/documentation/7.0/fr/manual}.
+\bibitem{ref5} Installation et configuration PostgreSQL, \textit{PostgreSQL}, disponible sur : \url{https://www.postgresql.org}.
+\bibitem{ref6} Création Dashboards, \textit{Grafana}, disponible sur : \url{https://grafana.com/grafana/dashboards}.
+\bibitem{ref7} Modelisation de Diagramme de conteneurs (c4), \textit{FlowchartMaker}, disponible sur : \url{https://app.diagrams.net/}.
+
+\end{thebibliography}
+
+
+\end{document}

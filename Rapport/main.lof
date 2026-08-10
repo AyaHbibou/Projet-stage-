@@ -1,0 +1,28 @@
+\babel@toc {french}{}\relax 
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Architecture de l'environnement de développement conteneurisé}}{16}{figure.caption.13}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Exemple d'implémentation}}{18}{figure.caption.14}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces Capture code extract.py}}{20}{figure.caption.15}%
+\contentsline {figure}{\numberline {4.4}{\ignorespaces Extrait code recommend.py}}{23}{figure.caption.16}%
+\contentsline {figure}{\numberline {4.5}{\ignorespaces Extrait code forecast.py}}{25}{figure.caption.17}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {5.1}{\ignorespaces Diagramme de cas d'utilisation}}{27}{figure.caption.18}%
+\contentsline {figure}{\numberline {5.2}{\ignorespaces Diagramme de classes}}{29}{figure.caption.19}%
+\contentsline {figure}{\numberline {5.3}{\ignorespaces Diagramme de séquence}}{31}{figure.caption.20}%
+\contentsline {figure}{\numberline {5.4}{\ignorespaces Diagramme d'architecture du système}}{32}{figure.caption.21}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {6.1}{\ignorespaces Exécution du module d'extraction incrémentale}}{34}{figure.caption.22}%
+\contentsline {figure}{\numberline {6.2}{\ignorespaces Exécution du module de nettoyage et de segmentation}}{35}{figure.caption.23}%
+\contentsline {figure}{\numberline {6.3}{\ignorespaces Résultats du moteur de classification}}{35}{figure.caption.24}%
+\contentsline {figure}{\numberline {6.4}{\ignorespaces Résultats du moteur de recommandation}}{36}{figure.caption.25}%
+\contentsline {figure}{\numberline {6.5}{\ignorespaces Première version du module de prévision, limitée aux machines correctement dimensionnées}}{36}{figure.caption.26}%
+\contentsline {figure}{\numberline {6.6}{\ignorespaces Version étendue du module de prévision, couvrant l'ensemble des statuts}}{37}{figure.caption.27}%
+\contentsline {figure}{\numberline {6.7}{\ignorespaces Résultats du module de recommandation prévisionnelle}}{37}{figure.caption.28}%
+\contentsline {figure}{\numberline {6.8}{\ignorespaces Liste des tables de la base de données rightsizing-db}}{38}{figure.caption.29}%
+\contentsline {figure}{\numberline {6.9}{\ignorespaces Vue générale du tableau de bord de dimensionnement}}{39}{figure.caption.31}%
+\contentsline {figure}{\numberline {6.10}{\ignorespaces Vue prévisionnelle des risques et recommandations}}{40}{figure.caption.32}%
+\contentsline {figure}{\numberline {6.11}{\ignorespaces Analyse détaillée de la machine \texttt {docker-host-01}}}{41}{figure.caption.33}%
+\contentsline {figure}{\numberline {6.12}{\ignorespaces Analyse détaillée de la machine \texttt {docker-host-02}}}{41}{figure.caption.34}%

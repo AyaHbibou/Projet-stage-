@@ -56,12 +56,28 @@ TRANSITION_DURATION_SECONDS = 2 * 3600
 STABLE_DURATION_RANGE_SECONDS = (4 * 3600, 10 * 3600)
 
 # ---------------- Mode "dérive lente" (dédié au forecasting) ----------------
-
+# Contrairement à la rotation ci-dessus (cycles de 6-12h, adaptée à
+# classify.py), ce mode simule une dérive CONTINUE sur plusieurs jours,
+# sans retour en arrière — nécessaire pour valider forecast.py, dont la
+# régression a besoin d'une vraie tendance longue (7-15j) pour être fiable.
+# Les hosts listés ici (via la variable d'env SLOW_DRIFT_HOSTS, séparés par
+# des virgules) ne participent PAS à la rotation aléatoire des 3 profils de
+# base : ils suivent uniquement ce cycle de dérive lente, qui boucle après
+# SLOW_DRIFT_CYCLE_DAYS jours pour permettre un test continu sans intervention.
 SLOW_DRIFT_HOSTS = set(
     h.strip() for h in os.environ.get("SLOW_DRIFT_HOSTS", "").split(",") if h.strip()
 )
 SLOW_DRIFT_CYCLE_DAYS = 4
-
+# NOTE : conservé en jours "actifs" conceptuellement, mais voir
+# SLOW_DRIFT_CYCLE_HOURS ci-dessous, qui prend le dessus en pratique -----
+# FIX USAGE LAPTOP : un cycle exprimé en jours (même actifs) reste trop long
+# si l'utilisateur ne dispose que de quelques heures d'utilisation par jour
+# -> impossible d'accumuler le budget avant la soutenance. On exprime donc
+# le cycle directement en HEURES actives cumulées, atteignable en 1-2
+# sessions de travail normales, tout en gardant l'immunité aux coupures
+# apportée par active_seconds (aucune session n'est perdue entre les deux).
+SLOW_DRIFT_CYCLE_HOURS = 6
+SLOW_DRIFT_CYCLE_SECONDS = SLOW_DRIFT_CYCLE_HOURS * 3600
 
 # -----------------------------------------
 
@@ -120,11 +136,19 @@ def init_host_state(host, reloaded_entry=None):
     if host in SLOW_DRIFT_HOSTS:
         state[host] = {
             "mode": "slow_drift",
-            "cycle_start_time": time.time(),
+            # FIX ROBUSTESSE : on ne suit plus le temps "calendaire" écoulé
+            # (cycle_start_time / time.time()), mais le temps ACTIF cumulé
+            # (active_seconds, incrémenté uniquement quand l'injecteur tourne
+            # réellement). Avec l'ancienne approche, une coupure du laptop
+            # plus longue que le cycle lui-même déclenchait un reset légitime
+            # mais indésirable (observé empiriquement : coupure de 4,55j sur
+            # un cycle de 4j). Avec active_seconds, une coupure de n'importe
+            # quelle durée ne consomme plus jamais de "budget" du cycle.
+            "active_seconds": 0,
             "disk_pused": random.uniform(35, 45),  # départ proche du profil "good"
         }
-        logging.info("Nouveau host détecté : %s (mode : dérive lente sur %d jours)",
-                     host, SLOW_DRIFT_CYCLE_DAYS)
+        logging.info("Nouveau host détecté : %s (mode : dérive lente sur %d heures actives)",
+                     host, SLOW_DRIFT_CYCLE_HOURS)
         return
 
     initial_profile = random.choice(PROFILE_NAMES)
@@ -177,7 +201,16 @@ def load_persisted_state():
 
 def save_persisted_state():
     os.makedirs(os.path.dirname(STATE_FILE), exist_ok=True)
-    
+    # FIX CRITIQUE : écriture atomique. L'ancienne version ouvrait STATE_FILE
+    # directement en mode "w", ce qui VIDE le fichier avant d'écrire -> une
+    # coupure brutale (fermeture du laptop, kill du conteneur) pendant cette
+    # fenêtre laisse un JSON tronqué/vide. Au redémarrage suivant, le parsing
+    # échoue silencieusement (except JSONDecodeError) et TOUT l'état est
+    # perdu, sans trace -> c'est très probablement ce qui a réinitialisé la
+    # dérive de docker-host-05 en cours de test. On écrit maintenant dans un
+    # fichier temporaire puis on le substitue via os.replace(), une opération
+    # atomique : soit l'ancien fichier complet reste, soit le nouveau
+    # fichier complet le remplace, jamais un état intermédiaire corrompu.
     tmp_path = STATE_FILE + ".tmp"
     with open(tmp_path, "w") as f:
         json.dump(state, f)
@@ -244,22 +277,25 @@ def generate_rotation_metrics(host):
 
 
 def generate_slow_drift_metrics(host):
-    """Dérive linéaire et continue sur SLOW_DRIFT_CYCLE_DAYS jours, d'un
+    """Dérive linéaire et continue sur SLOW_DRIFT_CYCLE_DAYS JOURS ACTIFS
+    (temps où l'injecteur tourne réellement, pas jours calendaires), d'un
     profil proche de 'good' vers un état critique (comme VM-ERP-01 dans le
-    cahier des charges : "CPU trend is increasing..."). Boucle indéfiniment
-    pour permettre un test continu. Bruit volontairement modéré (std faible)
-    pour que la tendance reste nette -> R² élevé attendu dans forecast.py."""
+    cahier des charges : "CPU trend is increasing..."). Boucle indéfiniment.
+    Bruit volontairement modéré (std faible) pour que la tendance reste
+    nette -> R² élevé attendu dans forecast.py."""
     s = state[host]
-    now = time.time()
-    elapsed = now - s["cycle_start_time"]
-    cycle_seconds = SLOW_DRIFT_CYCLE_DAYS * 86400
+    cycle_seconds = SLOW_DRIFT_CYCLE_SECONDS
 
-    if elapsed >= cycle_seconds:
-        s["cycle_start_time"] = now
-        elapsed = 0
-        logging.info("Host %s : cycle de dérive lente terminé, redémarrage.", host)
+    # Chaque appel correspond à un cycle d'injection (~SLEEP_SECONDS) où
+    # l'injecteur est effectivement actif -> on incrémente le compteur actif
+    # AVANT de calculer progress, pour que ce point reflète bien l'instant présent
+    s["active_seconds"] = s.get("active_seconds", 0) + SLEEP_SECONDS
 
-    progress = elapsed / cycle_seconds  # 0.0 -> 1.0 sur toute la durée du cycle
+    if s["active_seconds"] >= cycle_seconds:
+        s["active_seconds"] = 0
+        logging.info("Host %s : cycle de dérive lente (temps actif) terminé, redémarrage.", host)
+
+    progress = s["active_seconds"] / cycle_seconds  # 0.0 -> 1.0 sur le cycle actif
 
     cpu_mean = 40 + progress * 45     # 40% -> 85%
     mem_mean = 55 - progress * 40     # 55% -> 15%

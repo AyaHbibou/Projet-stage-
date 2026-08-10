@@ -21,8 +21,20 @@ from psycopg2.extras import execute_values
 
 from db import get_connection, get_engine
 
-FORECAST_MIN_DAYS = 2     # historique minimum requis pour oser une régression
-FORECAST_MAX_DAYS = 3     # fenêtre glissante maximale (cohérent avec DEFAULT_LOOKBACK_HOURS)
+# FIX USAGE LAPTOP : inject.py exprime désormais le cycle de dérive en
+# HEURES ACTIVES (6h), immunisées aux coupures grâce à active_seconds — mais
+# ces 6h actives peuvent être réparties sur plusieurs JOURS CALENDAIRES si
+# l'utilisateur n'a que quelques heures d'usage par jour. La fenêtre de
+# lecture ci-dessous doit donc rester généreuse en jours calendaires
+# (FORECAST_MAX_DAYS) pour capturer tout le cycle actif, même fragmenté sur
+# plusieurs sessions, tandis que FORECAST_MIN_DAYS reste bas : le vrai filtre
+# anti-bruit reste le couple pente/R² (voir evaluate_metric), pas la
+# profondeur calendaire en elle-même.
+FORECAST_MIN_DAYS = 0.2    # ~5h de span calendaire minimum (évite les échantillons triviaux)
+FORECAST_MAX_DAYS = 5      # marge large pour couvrir un cycle de 6h actives
+                           # même très fragmenté sur plusieurs jours
+# Valeurs cibles pour un cycle réaliste de 10j (production / démo finale) :
+# FORECAST_MIN_DAYS = 7 ; FORECAST_MAX_DAYS = 15
 MIN_POINTS_FOR_REGRESSION = 20
 
 R2_MIN = 0.5                # fiabilité minimale de la régression (0 à 1)
@@ -30,6 +42,8 @@ MAX_HORIZON_DAYS = 90       # au-delà, la prédiction n'est plus jugée exploit
 
 # Seuil critique + pente minimale (magnitude/jour) pour juger une tendance
 # "significative" plutôt que du simple bruit, par métrique.
+# Utilisés pour les machines actuellement "good" -> prédit un risque de
+# BASCULER vers undersized/oversized (logique déjà validée).
 FORECAST_METRICS = {
     "cpu_util":       {"threshold": 80, "min_slope_per_day": 0.5},
     "mem_available":  {"threshold": 20, "min_slope_per_day": 0.5},
@@ -37,17 +51,31 @@ FORECAST_METRICS = {
     "load_avg1":      {"threshold": 4,  "min_slope_per_day": 0.1},
 }
 
+# NOUVEAU : seuils "critiques", plus sévères que les seuils normaux ci-dessus.
+# Utilisés uniquement pour les machines DÉJÀ undersized -> prédit si la
+# situation continue de s'aggraver vers un état encore plus critique
+# (cf. cahier des charges, exemple VM-APP-01 : "Critical in 7 days").
+CRITICAL_METRICS = {
+    "cpu_util":       {"threshold": 95, "min_slope_per_day": 0.3},
+    "mem_available":  {"threshold": 5,  "min_slope_per_day": 0.3},
+    "disk_pused":     {"threshold": 97, "min_slope_per_day": 0.2},
+    "load_avg1":      {"threshold": 8,  "min_slope_per_day": 0.1},
+}
 
-def get_good_hosts():
-    """Ne récupère que les hosts dont le DERNIER statut connu est "good" —
-    inutile de prévoir un risque futur pour une machine déjà en crise."""
+
+def get_hosts_with_status():
+    """Récupère TOUS les hosts avec leur dernier statut connu, quel qu'il
+    soit -- contrairement à la version précédente qui ne traitait que les
+    hosts "good". Conforme au cahier des charges : chaque machine du tableau
+    de résultats a une colonne Forecast Status, y compris les machines déjà
+    undersized ou oversized (voir exemple section 7)."""
     engine = get_engine()
     df = pd.read_sql(
-        "SELECT host FROM latest_classification_per_host WHERE status = 'good'",
+        "SELECT host, status FROM latest_classification_per_host",
         engine,
     )
-    hosts = df["host"].tolist()
-    print(f"{len(hosts)} host(s) actuellement 'good' à analyser : {hosts}")
+    hosts = list(df.itertuples(index=False, name=None))
+    print(f"{len(hosts)} host(s) à analyser : {hosts}")
     return hosts
 
 
@@ -91,9 +119,11 @@ def compute_regression(df_metric):
     return slope, intercept, r2
 
 
-def evaluate_metric(metric_key, df_metric):
-    """Évalue une métrique pour un host : retourne un dict décrivant le
-    risque détecté, ou None si pas assez de données/pas de risque significatif."""
+def evaluate_metric(metric_key, df_metric, thresholds_config):
+    """Évalue une métrique pour un host, contre le jeu de seuils fourni
+    (FORECAST_METRICS pour une machine 'good', CRITICAL_METRICS pour une
+    machine déjà 'undersized'). Retourne un dict décrivant le risque détecté,
+    ou None si pas assez de données/pas de risque significatif."""
     if len(df_metric) < MIN_POINTS_FOR_REGRESSION:
         return None
 
@@ -102,19 +132,14 @@ def evaluate_metric(metric_key, df_metric):
         return None
 
     slope, intercept, r2 = compute_regression(df_metric)
-    cfg = FORECAST_METRICS[metric_key]
+    cfg = thresholds_config[metric_key]
 
-    # Filtre 1 : pente trop faible -> bruit, pas une vraie tendance
     if abs(slope) < cfg["min_slope_per_day"]:
         return {"status": "stable", "metric_name": metric_key, "slope": slope, "r2": r2}
 
-    # Filtre 2 : régression peu fiable -> on ne fait pas confiance à la pente
     if r2 < R2_MIN:
         return {"status": "stable", "metric_name": metric_key, "slope": slope, "r2": r2}
 
-    # t_risk > 0 uniquement si la pente va effectivement VERS le seuil
-    # (fonctionne pour les seuils "hauts" comme "bas" sans distinction de
-    # signe explicite : l'algèbre s'en charge)
     t_risk_days = (cfg["threshold"] - intercept) / slope
 
     if t_risk_days <= 0 or t_risk_days > MAX_HORIZON_DAYS:
@@ -131,44 +156,89 @@ def evaluate_metric(metric_key, df_metric):
     }
 
 
-def forecast_host(host):
-    """Évalue les 4 métriques d'un host et garde la plus urgente."""
+def _empty_result(host, forecast_status):
+    return {
+        "host": host, "forecast_status": forecast_status,
+        "predicted_risk_date": None, "trend_slope": None,
+        "metric_name": None, "r_squared": None,
+    }
+
+
+def _run_regression_scan(host, thresholds_config):
+    """Calcule la régression sur les 4 métriques pour un host donné, avec le
+    jeu de seuils fourni, et retourne la plus urgente parmi les risques
+    détectés (factorisation commune aux cas 'good' et 'undersized')."""
     evaluations = []
     any_data = False
 
-    for metric_key in FORECAST_METRICS:
+    for metric_key in thresholds_config:
         df_metric = load_recent_metric(host, metric_key)
         if not df_metric.empty:
             any_data = True
-        result = evaluate_metric(metric_key, df_metric)
+        result = evaluate_metric(metric_key, df_metric, thresholds_config)
         if result is not None:
             evaluations.append(result)
 
     if not any_data or not evaluations:
-        return {
-            "host": host, "forecast_status": "forecast_insufficient_data",
-            "predicted_risk_date": None, "trend_slope": None,
-            "metric_name": None, "r_squared": None,
-        }
+        return None, False  # (worst, any_data trouvée)
 
     risks = [e for e in evaluations if e["status"] == "risk_detected"]
-
     if not risks:
-        # Toutes les métriques évaluées sont stables
-        return {
-            "host": host, "forecast_status": "stable",
-            "predicted_risk_date": None, "trend_slope": None,
-            "metric_name": None, "r_squared": None,
-        }
+        return None, True
 
     worst = min(risks, key=lambda e: e["t_risk_days"])
-    return {
-        "host": host, "forecast_status": "risk_detected",
-        "predicted_risk_date": worst["predicted_risk_date"],
-        "trend_slope": round(worst["slope"], 4),
-        "metric_name": worst["metric_name"],
-        "r_squared": round(worst["r2"], 3),
-    }
+    return worst, True
+
+
+def forecast_host(host, current_status):
+    """Dispatch selon le statut ACTUEL de la machine (classify.py), conforme
+    au cahier des charges : chaque machine reçoit un Forecast Status, avec
+    une interprétation différente selon qu'elle est déjà en crise ou non
+    (voir exemple section 7 : VM-APP-01 déjà undersized -> 'Critical in 7
+    days', VM-DB-01 déjà oversized -> 'Still oversized')."""
+
+    if current_status == "good":
+        worst, any_data = _run_regression_scan(host, FORECAST_METRICS)
+        if not any_data:
+            return _empty_result(host, "forecast_insufficient_data")
+        if worst is None:
+            return _empty_result(host, "stable")
+        return {
+            "host": host, "forecast_status": "risk_detected",
+            "predicted_risk_date": worst["predicted_risk_date"],
+            "trend_slope": round(worst["slope"], 4),
+            "metric_name": worst["metric_name"],
+            "r_squared": round(worst["r2"], 3),
+        }
+
+    elif current_status == "undersized":
+        # La machine est déjà en crise -> on ne prédit plus "va-t-elle
+        # devenir undersized" (déjà le cas), mais "la situation empire-t-elle
+        # vers un seuil encore plus critique" (cf. VM-APP-01 du cahier des charges)
+        worst, any_data = _run_regression_scan(host, CRITICAL_METRICS)
+        if not any_data:
+            return _empty_result(host, "forecast_insufficient_data")
+        if worst is None:
+            return _empty_result(host, "still_undersized")
+        return {
+            "host": host, "forecast_status": "critical_soon",
+            "predicted_risk_date": worst["predicted_risk_date"],
+            "trend_slope": round(worst["slope"], 4),
+            "metric_name": worst["metric_name"],
+            "r_squared": round(worst["r2"], 3),
+        }
+
+    elif current_status == "oversized":
+        # Pas de notion d'urgence pour une machine sur-dimensionnée : le
+        # cahier des charges illustre ce cas par un simple statu quo
+        # (VM-DB-01 -> "Still oversized", "No risk detected"), sans régression
+        # nécessaire -- le gaspillage de ressources n'est pas une menace
+        # temporelle comme la saturation.
+        return _empty_result(host, "still_oversized")
+
+    else:
+        # insufficient_data / unknown : pas de base fiable pour prévoir quoi que ce soit
+        return _empty_result(host, "forecast_insufficient_data")
 
 
 def save_forecasts_to_db(results):
@@ -196,12 +266,12 @@ def save_forecasts_to_db(results):
 
 
 if __name__ == "__main__":
-    hosts = get_good_hosts()
+    hosts = get_hosts_with_status()
 
     if not hosts:
-        print("Aucun host 'good' à analyser pour le moment.")
+        print("Aucun host à analyser pour le moment.")
     else:
-        results = [forecast_host(h) for h in hosts]
+        results = [forecast_host(host, status) for host, status in hosts]
 
         print("\n=== Résultats du forecasting ===")
         for r in results:

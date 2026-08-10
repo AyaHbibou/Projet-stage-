@@ -1,0 +1,90 @@
+\babel@toc {french}{}\relax 
+\contentsline {chapter}{Remerciements}{}{chapter*.2}%
+\contentsline {chapter}{Résumé}{}{chapter*.3}%
+\contentsline {chapter}{Abstract}{}{chapter*.4}%
+\contentsline {chapter}{Table des figures}{}{section*.5}%
+\contentsline {chapter}{Liste des figures}{}{section*.5}%
+\contentsline {chapter}{Liste des tableaux}{}{section*.6}%
+\contentsline {chapter}{Liste des tableaux}{}{section*.6}%
+\contentsline {chapter}{Liste des abréviations}{}{chapter*.7}%
+\contentsline {chapter}{Introduction générale}{1}{chapter*.8}%
+\contentsline {chapter}{\numberline {1}Cadre général du projet}{2}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Contexte du projet}{2}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Problématique}{3}{section.1.2}%
+\contentsline {section}{\numberline {1.3}État de l'art}{3}{section.1.3}%
+\contentsline {section}{\numberline {1.4}Cahier des charges}{4}{section.1.4}%
+\contentsline {subsection}{\numberline {1.4.1}Objectif principal}{4}{subsection.1.4.1}%
+\contentsline {subsection}{\numberline {1.4.2}Objectif secondaire : prévision proactive}{5}{subsection.1.4.2}%
+\contentsline {subsection}{\numberline {1.4.3}Fonctionnalités attendues}{5}{subsection.1.4.3}%
+\contentsline {section}{\numberline {1.5}Présentation de la solution proposée}{6}{section.1.5}%
+\contentsline {chapter}{\numberline {2}Présentation de l'organisme d'accueil}{7}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Présentation générale de l'entreprise}{7}{section.2.1}%
+\contentsline {subsection}{\numberline {2.1.1}Historique}{7}{subsection.2.1.1}%
+\contentsline {subsection}{\numberline {2.1.2}Activité et solutions}{8}{subsection.2.1.2}%
+\contentsline {subsection}{\numberline {2.1.3}Statut juridique et chiffres clés}{8}{subsection.2.1.3}%
+\contentsline {section}{\numberline {2.2}Service d'accueil}{8}{section.2.2}%
+\contentsline {chapter}{\numberline {3}Méthodologie et outils utilisés}{9}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Démarche adoptée}{9}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Outils et technologies utilisés}{12}{section.3.2}%
+\contentsline {chapter}{\numberline {4}Réalisation et travail effectué}{14}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Analyse des besoins}{14}{section.4.1}%
+\contentsline {subsection}{\numberline {4.1.1}Nature et structure des données disponibles}{14}{subsection.4.1.1}%
+\contentsline {subsection}{\numberline {4.1.2}Besoins fonctionnels}{14}{subsection.4.1.2}%
+\contentsline {subsection}{\numberline {4.1.3}Définition des indicateurs et des statuts de dimensionnement}{15}{subsection.4.1.3}%
+\contentsline {subsection}{\numberline {4.1.4}Besoins non fonctionnels}{15}{subsection.4.1.4}%
+\contentsline {section}{\numberline {4.2}Mise en place de l'environnement de travail}{15}{section.4.2}%
+\contentsline {section}{\numberline {4.3}Mise en œuvre / Développement}{17}{section.4.3}%
+\contentsline {subsection}{\numberline {4.3.1}Mise en place du générateur de données simulées}{17}{subsection.4.3.1}%
+\contentsline {paragraph}{Découverte dynamique des hosts.}{17}{subsection.4.3.1}%
+\contentsline {paragraph}{Rotation dynamique de profils.}{17}{subsection.4.3.1}%
+\contentsline {paragraph}{Profil dédié à la validation du forecasting.}{17}{subsection.4.3.1}%
+\contentsline {paragraph}{Anomalies ponctuelles.}{18}{subsection.4.3.1}%
+\contentsline {paragraph}{Persistance de l'état de simulation.}{18}{subsection.4.3.1}%
+\contentsline {subsection}{\numberline {4.3.2}Exemple d'implémentation}{18}{subsection.4.3.2}%
+\contentsline {subsection}{\numberline {4.3.3}Extraction incrémentale des données }{19}{subsection.4.3.3}%
+\contentsline {subsection}{\numberline {4.3.4}Nettoyage et structuration des données }{21}{subsection.4.3.4}%
+\contentsline {subsection}{\numberline {4.3.5}Moteur de classification }{21}{subsection.4.3.5}%
+\contentsline {paragraph}{Indicateurs statistiques robustes.}{21}{subsection.4.3.5}%
+\contentsline {paragraph}{Fenêtre d'analyse restreinte à l'état courant.}{21}{subsection.4.3.5}%
+\contentsline {subsection}{\numberline {4.3.6}Moteur de recommandation }{22}{subsection.4.3.6}%
+\contentsline {subsection}{\numberline {4.3.7}Migration vers une base de données relationnelle}{23}{subsection.4.3.7}%
+\contentsline {subsection}{\numberline {4.3.8}Module de prévision }{24}{subsection.4.3.8}%
+\contentsline {paragraph}{Principe.}{24}{subsection.4.3.8}%
+\contentsline {paragraph}{Filtrage du bruit statistique.}{24}{subsection.4.3.8}%
+\contentsline {paragraph}{Validation empirique.}{24}{subsection.4.3.8}%
+\contentsline {subsection}{\numberline {4.3.9}Tableau de bord }{25}{subsection.4.3.9}%
+\contentsline {chapter}{\numberline {5} Conception du système}{26}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Les Acteurs du Système}{26}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Modélisation UML}{27}{section.5.2}%
+\contentsline {subsection}{\numberline {5.2.1}Définition de l'UML}{27}{subsection.5.2.1}%
+\contentsline {subsection}{\numberline {5.2.2}Diagramme de Cas d'Utilisation}{27}{subsection.5.2.2}%
+\contentsline {subsubsection}{Description}{28}{figure.caption.18}%
+\contentsline {subsection}{\numberline {5.2.3}Diagramme de Classes}{28}{subsection.5.2.3}%
+\contentsline {subsubsection}{Description}{30}{figure.caption.19}%
+\contentsline {subsection}{\numberline {5.2.4}Diagramme de Séquence}{30}{subsection.5.2.4}%
+\contentsline {subsubsection}{Description}{31}{figure.caption.20}%
+\contentsline {subsection}{\numberline {5.2.5}Diagramme d'Architecture}{32}{subsection.5.2.5}%
+\contentsline {subsubsection}{Description}{33}{figure.caption.21}%
+\contentsline {chapter}{\numberline {6}Résultats et discussion}{34}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Résultats obtenus}{34}{section.6.1}%
+\contentsline {subsection}{\numberline {6.1.1}Exécution du pipeline}{34}{subsection.6.1.1}%
+\contentsline {subsubsection}{Extraction incrémentale}{34}{subsection.6.1.1}%
+\contentsline {subsubsection}{Nettoyage et segmentation}{35}{figure.caption.22}%
+\contentsline {subsubsection}{Classification}{35}{figure.caption.23}%
+\contentsline {subsubsection}{Recommandation}{36}{figure.caption.24}%
+\contentsline {subsubsection}{Prévision}{36}{figure.caption.25}%
+\contentsline {subsubsection}{Recommandation prévisionnelle}{37}{figure.caption.27}%
+\contentsline {subsection}{\numberline {6.1.2}Structure de la base de données}{37}{subsection.6.1.2}%
+\contentsline {subsubsection}{Liste des tables}{38}{subsection.6.1.2}%
+\contentsline {subsubsection}{Rôle des tables}{38}{figure.caption.29}%
+\contentsline {subsection}{\numberline {6.1.3}Visualisation des résultats}{39}{subsection.6.1.3}%
+\contentsline {subsubsection}{Vue générale du tableau de bord}{39}{subsection.6.1.3}%
+\contentsline {subsubsection}{Vue prévisionnelle}{40}{figure.caption.31}%
+\contentsline {subsubsection}{Analyse détaillée d'une machine}{40}{figure.caption.32}%
+\contentsline {paragraph}{Cas de la machine \texttt {docker-host-01}.}{41}{figure.caption.32}%
+\contentsline {paragraph}{Cas de la machine \texttt {docker-host-02}.}{41}{figure.caption.33}%
+\contentsline {subsubsection}{Synthèse de la visualisation}{42}{figure.caption.34}%
+\contentsline {section}{\numberline {6.2}Difficultés rencontrées}{42}{section.6.2}%
+\contentsline {section}{\numberline {6.3}Bilan Personnel}{44}{section.6.3}%
+\contentsline {chapter}{Conclusion générale}{45}{chapter*.36}%
+\contentsline {chapter}{Sitographie}{46}{chapter*.37}%
